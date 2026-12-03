@@ -77,6 +77,7 @@ export function ItemDetail({ listingId }: { listingId: string }) {
   const dorm = dormInfo(listing.dorm);
   const claim = claims.find((c) => c.listingId === listing.id);
   const canOffer = listing.price > 0 && listing.negotiable !== false;
+  const stackCta = !desktop && canOffer;
 
   const relayBadge = (top: string) =>
     listing.relayChecked && (
@@ -201,7 +202,8 @@ export function ItemDetail({ listingId }: { listingId: string }) {
     </div>
   ) : (
     <div>
-      <div className="flex items-center gap-3">
+      {/* On phones, Offer + Claim don't fit on one line, so Claim gets its own full-width row. */}
+      <div className={stackCta ? 'grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2.5' : 'flex items-center gap-3'}>
         <div className="shrink-0">
           <p className="text-[11.5px] text-muted">{deal !== undefined ? 'Your deal' : canOffer ? 'Price · open to offers' : 'Price'}</p>
           <p className={`font-display font-semibold leading-tight tracking-[-0.02em] text-navy ${desktop ? 'text-[28px]' : 'text-[20px]'}`}>
@@ -216,7 +218,7 @@ export function ItemDetail({ listingId }: { listingId: string }) {
             <Handshake size={16} aria-hidden="true" /> Offer
           </GhostButton>
         )}
-        <PrimaryButton type="button" className="flex-1" onClick={() => setSheet(true)}>
+        <PrimaryButton type="button" className={`whitespace-nowrap ${stackCta ? 'col-span-2 w-full' : 'flex-1'}`} onClick={() => setSheet(true)}>
           {deal !== undefined ? `Claim at ${formatPrice(deal)}` : 'Claim for move-in day'}
         </PrimaryButton>
       </div>
