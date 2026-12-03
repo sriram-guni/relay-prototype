@@ -15,9 +15,9 @@ export function CleaningPanel({ listing }: { listing: Listing }) {
   const steps = listing.cleaning;
   return (
     <section aria-labelledby="clean-title" className="relative overflow-hidden rounded-[24px] border border-green/15 bg-green-light p-5">
-      <svg className="pointer-events-none absolute -right-8 -top-10 opacity-[0.09]" width="160" height="160" viewBox="0 0 40 40" aria-hidden="true">
-        <path d="M6 24.5a9 9 0 0 1 18 0" stroke="#287A5A" strokeWidth="2" fill="none" />
-        <path d="M16 15.5a9 9 0 0 0 18 0" stroke="#287A5A" strokeWidth="2" fill="none" />
+      <svg className="pointer-events-none absolute -right-6 -top-8 opacity-[0.09]" width="150" height="150" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M13 18.5h21M28.5 13l5.5 5.5-5.5 5.5" stroke="#287A5A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <path d="M35 29.5H14M19.5 24 14 29.5l5.5 5.5" stroke="#287A5A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
       <div className="flex items-start justify-between gap-3">
         <div>
