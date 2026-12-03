@@ -130,7 +130,7 @@ export function OfferSheet({
               </p>
             </div>
             <PrimaryButton type="button" className="mt-3 w-full" onClick={() => onDeal(deal)}>
-              Claim at ${deal}
+              Reserve at ${deal}
             </PrimaryButton>
           </div>
         ) : (

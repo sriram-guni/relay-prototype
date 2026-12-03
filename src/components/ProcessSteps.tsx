@@ -1,9 +1,9 @@
-import { CalendarCheck, Handshake, Tag } from 'lucide-react';
+import { CalendarCheck, Tag, Truck } from 'lucide-react';
 
 const STEPS = [
   { n: '01', title: 'List', body: 'Moving out? Post it with a cleaning checklist.', Icon: Tag },
-  { n: '02', title: 'Claim', body: 'Moving in? Reserve it for your move-in day.', Icon: CalendarCheck },
-  { n: '03', title: 'Pick up', body: 'Meet at your hall. Done before unpacking.', Icon: Handshake },
+  { n: '02', title: 'Reserve', body: 'Moving in? Reserve it for your move-in day.', Icon: CalendarCheck },
+  { n: '03', title: 'Delivered', body: 'Relay stores it over summer and brings it to your room.', Icon: Truck },
 ];
 
 /** LIST → CLAIM → PICK UP, joined by a flowing orange path. */

@@ -5,59 +5,58 @@
 Start on **Discover** (open the app, or use **AR → Reset demo**). The steps work the same in the **Phone** and **Desktop** views; use the **Phone / Desktop** toggle if a judge wants to see the full-screen web version.
 
 1. **Discover (5 s).** "Students moving out list dorm essentials. Students moving in browse by their own hall." Tap **ISR** to show the hall filter, then **All halls**.
-2. **Trust (10 s).** Tap the featured **Compact Mini Fridge**. Point to Maya's 4.9 rating, then scroll to **Cleaned. Checked. Ready.**: "Every listing requires a category-specific cleaning checklist." Point to the **Pickup plan**.
-3. **Claim (10 s).** Tap **Claim for move-in day** → tap **Fri 20** → **Confirm**. "It's yours!"
-4. **My claims (5 s).** Tap **View my claims**. "Reserved for Friday, August 20, at the ISR meeting area. After pickup, they confirm and rate the handoff."
+2. **Trust (10 s).** Tap the featured **Compact Mini Fridge**. Point to Maya's 4.9 rating, then scroll to **Cleaned. Checked. Ready.**: "Every listing requires a category-specific cleaning checklist." Point to **How it gets to you**: crew pickup at move-out, summer storage, delivery to your room.
+3. **Reserve (10 s).** Tap **Reserve for move-in day** → tap **Fri 20** → **Confirm**. "It's yours!"
+4. **Track (5 s).** Tap **View my claims**. "Reserved for Friday, August 20. Relay picks it up at move-out and delivers it to their room. Once it's delivered, they confirm and rate it, and the seller gets paid."
 
-**Optional (20 s): List.** Tap **List an item** → **Try sample** → tap **Publish listing**. The app blocks it. "You can't publish until the cleaning checklist is done." Tick the four steps → **Publish listing** → **You're live.**
+**Optional (20 s): List.** Tap **List an item** → **Try sample**. Point to Relay's **suggested price**. Tap **Publish listing**; the app blocks it. "You can't publish until the cleaning checklist is done." Tick the four steps → **Publish listing** → **You're live.**
 
 **Between visitors:** tap the **AR** avatar → **Reset demo**. (Refreshing the page also works.)
 
 ## B. One sentence
 
-Relay is a campus marketplace where UIUC students moving out of the dorms pass along cleaned, checked essentials (mini fridges, lamps, fans, storage, microwaves) to incoming students, who claim them ahead of time and pick them up on move-in day.
+Relay lets UIUC students sell their dorm essentials in May and have them waiting, cleaned, in a new student's room in August: we pick up at move-out, store over summer, and deliver at move-in.
 
 ## C. Three differentiators
 
-- **Dorm-specific discovery.** Browse by residence area and hall (ISR, FAR, PAR, Ikenberry) instead of scrolling a city-wide marketplace.
-- **Standardized cleaning and trust.** Every listing needs a category-specific cleaning checklist, plus seller ratings and an optional Relay-checked second look (proposed).
-- **Move-in-oriented claiming.** Claim in spring or summer, pick up during the August move-in window, and track each item from Reserved to Picked up to Complete.
+- **We bridge the summer gap.** Marketplaces handle buying and selling; storage companies handle summer. Relay does both, plus delivery to the new room.
+- **Standardized cleaning and trust.** Every listing needs a category-specific cleaning checklist, soft goods are excluded, sellers are rated, and Relay's crew can confirm condition at pickup.
+- **Built around the dorm calendar.** List in March–April, reserve before arriving, delivered on move-in day, all filtered by residence hall.
 
-## D. Ten Types of Innovation tactics (proposed)
+## D. Ten Types of Innovation tactics (match the poster)
 
-| Type | Proposed tactic | Where it shows in the prototype |
-| --- | --- | --- |
-| **Network** | Explore partnerships with University Housing, hall councils and campus sustainability groups to reach students at move-out and move-in and to agree on safe handoff points. | Hall filters, campus pickup points, UIUC framing |
-| **Process** | A standardized list → clean → claim → pick up flow built around the academic calendar. | Required checklists, soft-goods rules, future-dated claims, status tracking |
-| **Service** | A more predictable, trustworthy handoff than a scattered group chat. | Seller ratings, Relay-checked badge, clear condition, pickup confirmation and rating |
+| Type | Tactic | What it means for Relay | Where it shows in the prototype |
+| --- | --- | --- | --- |
+| **Profit Model** (Configuration) | Float + Switchboard | Buyers pay in spring; sellers are paid at August delivery. The summer gap funds Relay, plus a commission on every sale. | Reservation flow; "seller is paid at delivery" note; suggested pricing |
+| **Network** (Configuration) | Complementary Partnering | University Housing for move schedules and room access; Dump & Run takes anything unsold. | Hall-based browsing and pickup by residence hall |
+| **Service** (Experience) | Guarantee | Pickup, checklist cleaning, storage and in-room delivery, and a refund if an item isn't as listed. | Cleaning checklist, Relay-checked badge, delivery tracker, delivery confirmation and rating |
 
 These are planned strategies, not existing partnerships.
 
 ## E. Honest limitations
 
 - Listings, sellers and ratings are simulated.
-- No real transactions, payments or reservations happen.
-- Ratings are illustrative.
-- Pickup coordination and the "designated meeting areas" are conceptual.
-- Housing and campus partnerships are hypothetical; we have no agreements.
-- Next steps: talk to real outgoing and incoming students, validate demand, and plan handoff logistics before building further.
+- No real payments, reservations or deliveries happen.
+- Pickup, storage and delivery are a proposed service; we haven't run them yet.
+- Housing and Dump & Run partnerships are hypothetical; we have no agreements.
+- Next steps (from the poster): finish stakeholder interviews, test pricing with ISR and PAR residents, and approach University Housing about a pilot.
 
 ## F. Likely judge questions
 
 **1. Why not just use Facebook Marketplace?**
-Marketplace is built for local, same-day sales. Relay is built around a student timeline: list at move-out, claim months ahead, pick up at move-in, filtered by your hall. It also sets a cleaning standard that general marketplaces don't.
+Marketplace handles buying and selling, but nothing holds the item over summer or gets it into a new room. Sellers leave in May; buyers arrive in August. Relay bridges that three-month gap, and adds a cleaning standard and hall-based browsing.
 
 **2. How would pickup and storage work across semesters?**
-That's the hardest open question. Options to test, in order of effort: (1) direct handoff when a seller is still on campus, (2) a friend or roommate holding the item over the summer, (3) a partnership for short-term storage or designated collection points. We'd pilot the simplest option first and learn where it breaks.
+Student crews collect items from rooms at move-out, items are cleaned and kept in one local storage unit over summer, and crews deliver to rooms at move-in. Room access and move schedules are why a University Housing partnership matters. Anything unsold goes to Dump & Run.
 
 **3. How would you prevent dirty or unsafe items?**
-We only accept hard-surface essentials. Bedding and soft goods are blocked. Every listing needs a category-specific cleaning checklist, buyers rate each handoff, and an optional Relay-checked second look at pickup is a proposed add-on.
+We only accept hard-surface essentials; bedding and soft goods are blocked. Every listing needs a category-specific cleaning checklist, items are cleaned before storage, and the guarantee refunds anything not as listed.
 
-**4. How would you attract enough buyers and sellers?**
-Both sides show up at predictable moments: move-out in May and move-in in August. We'd concentrate outreach there, start with one residence area, and seed supply by asking outgoing students before they would otherwise throw items away.
+**4. Incoming first-years don't know their room in April. How does delivery work?**
+They can reserve as soon as they've committed; delivery is scheduled once they have a room assignment and move-in day. That timing is one of the things our pilot needs to test with Housing's actual calendar.
 
 **5. How could Relay sustain itself?**
-Ideas to test, none validated: a small service fee on paid items, a paid convenience tier (such as storage or delivery), or sponsorship from campus sustainability programs. Free items would stay free.
+A commission on every completed sale, plus the float: buyers pay in spring and sellers are paid at delivery. The main costs are the storage unit, crew wages and cleaning. We haven't validated pricing yet; that's a next step.
 
-**6. What would you test in a first residence-hall pilot?**
-In one area (for example ISR): Will outgoing students list items? Will incoming students claim months in advance? What share of claims actually get picked up? Does the cleaning checklist change buyers' trust? Which pickup option works best?
+**6. What would you test in a pilot?**
+In ISR and PAR: Will outgoing students list items? Will incoming students reserve months ahead? What do storage and crew hours actually cost per item? Does the cleaning checklist change buyers' trust? Our goal is 200 items rehomed, and we'd measure seller payouts, buyer savings vs. retail, pounds diverted and student work hours.

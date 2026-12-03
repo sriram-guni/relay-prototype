@@ -6,6 +6,7 @@ import { createServer } from 'vite';
 import { chromium } from 'playwright-core';
 import { PDFDocument, PDFString, rgb, setCharacterSpacing } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
+import QRCode from 'qrcode';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { createCanvas } from '@napi-rs/canvas';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -73,19 +74,19 @@ await page.getByRole('heading', { name: 'Compact Mini Fridge' }).waitFor();
 await snap('buyer-reserves');
 
 // 3 · Buyer tracks: a reserved fridge plus a completed, rated lamp.
-await page.getByRole('button', { name: 'Claim for move-in day' }).click();
+await page.getByRole('button', { name: 'Reserve for move-in day' }).click();
 await page.getByRole('radio', { name: 'Friday, Aug 20, 2027' }).click();
 await page.getByRole('button', { name: /^Confirm for/ }).click();
 await page.getByText("It's yours!").waitFor();
 await page.getByRole('dialog').getByRole('button', { name: 'Keep browsing' }).click();
 await page.locator('#screen-discover [data-listing="l-lamp-nugent"]').click();
-await page.getByRole('button', { name: 'Claim for move-in day' }).click();
+await page.getByRole('button', { name: 'Reserve for move-in day' }).click();
 await page.getByRole('radio', { name: 'Saturday, Aug 21, 2027' }).click();
 await page.getByRole('button', { name: /^Confirm for/ }).click();
 await page.getByRole('dialog').getByRole('button', { name: 'View my claims' }).click();
 const lamp = page.locator('article', { hasText: 'Adjustable Desk Lamp' });
-await lamp.getByRole('button', { name: 'Confirm pickup' }).click();
-await page.getByRole('button', { name: 'Yes, I have it' }).click();
+await lamp.getByRole('button', { name: 'Confirm delivery' }).click();
+await page.getByRole('button', { name: 'Yes, it’s here' }).click();
 await lamp.getByRole('radio', { name: '5 stars' }).click();
 await lamp.getByRole('button', { name: 'Submit rating' }).click();
 await nav('Discover').click();
@@ -155,6 +156,113 @@ for (const s of SLOTS) {
   p.node.addAnnot(link);
 }
 
+/* ---------- poster fixes: names, impact header, icons, dates, guarantee, QR ---------- */
+{
+  // Render the original once to sample exact text and background colors.
+  const ref = await renderPage(readFileSync(input), 1);
+  const PAGE_H = H;
+  const pix = (x, yTop) => Array.from(ref.getImageData(Math.round(x), Math.round(yTop), 1, 1).data.slice(0, 3));
+  const darkest = (x, yTop, w, h) => {
+    const d = ref.getImageData(Math.round(x), Math.round(yTop), Math.round(w), Math.round(h)).data;
+    let best = [255, 255, 255];
+    for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < best[0] + best[1] + best[2]) best = [d[i], d[i + 1], d[i + 2]];
+    return best;
+  };
+  const toRgb = ([r, g, b]) => rgb(r / 255, g / 255, b / 255);
+  /** Draws text one character at a time with letter spacing (avoids font ligatures like "tt"). */
+  const drawTracked = (text, { x, y, size, font, color, tracking = 0 }) => {
+    let cx = x;
+    for (const ch of text) {
+      if (ch !== ' ') p.drawText(ch, { x: cx, y, size, font, color });
+      cx += font.widthOfTextAtSize(ch, size) + tracking;
+    }
+  };
+  const medium = await pdf.embedFont(woffToSfnt(readFileSync('node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff')));
+  const bold = await pdf.embedFont(woffToSfnt(readFileSync('node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff')));
+
+  /**
+   * Replace one line of poster text. Positions come from the PDF's own text layer
+   * (x, baseline y in PDF points, font size, measured width), so the new line keeps
+   * the original font, size, color, letter spacing and alignment.
+   */
+  const replaceLine = ({ oldText, x, y, size, w, font, text, align = 'left', coverWidth }) => {
+    const tracking = (w - font.widthOfTextAtSize(oldText, size)) / oldText.length;
+    const yTop = PAGE_H - y;
+    const color = darkest(x, yTop - size * 0.7, Math.min(w, 300), size * 0.7);
+    const bg = pix(x - 6, yTop - size * 0.35);
+    const newW = font.widthOfTextAtSize(text, size) + tracking * text.length;
+    const cw = coverWidth ?? Math.max(w, newW) + 8;
+    const coverX = align === 'center' ? x + w / 2 - cw / 2 : x - 3;
+    p.drawRectangle({ x: coverX, y: y - size * 0.3, width: cw, height: size * 1.3, color: toRgb(bg) });
+    const tx = align === 'center' ? x + w / 2 - newW / 2 : x;
+    drawTracked(text, { x: tx, y, size, font, color: toRgb(color), tracking });
+    return { tracking, color, width: newW };
+  };
+
+  // 1. Team names
+  replaceLine({ oldText: 'Aadi Sanjay · Emmet · Sriram · TE 200 Idea Fair · Dec 4, 2026', x: 954, y: 2038.5, size: 30, w: 865.2, font: medium,
+    text: 'Aadi Sanjay · Sriram Guni · Emmett Qin · TE 200 Idea Fair · Dec 4, 2026' });
+
+  // 2. Impact header: the cards list measures, not results, so say so.
+  replaceLine({ oldText: 'IMPACT · PILOT IN ISR + PAR', x: 954, y: 457.5, size: 33, w: 539.8, font: bold,
+    text: 'WHAT OUR PILOT WILL MEASURE · ISR + PAR' });
+
+  // 3. Seller timing matches step 1 (Mar–Apr listing, May move-out pickup).
+  replaceLine({ oldText: 'SELLERS · MAY', x: 129, y: 1056.8, size: 24, w: 213.4, font: medium, text: 'SELLERS · MAR–MAY' });
+
+  // 4. Item icons: Rug (a soft good Relay doesn't accept) → Fan, Shelves → Storage, matching the app's categories.
+  const ICON = toRgb([27, 31, 59]);
+  const leftBg = toRgb(pix(60, 1400));
+  const drawIcon = (paths, cx, cyTop, size) => {
+    const s = size / 20; // lucide icons occupy ~20 of their 24 units
+    for (const d of paths)
+      p.drawSvgPath(d, { x: cx - 12 * s, y: PAGE_H - (cyTop - 12 * s), scale: s, borderColor: ICON, borderWidth: 4.5 / s, borderLineCap: 1 });
+  };
+  p.drawRectangle({ x: 380, y: PAGE_H - 1070, width: 104, height: 100, color: leftBg }); // rug
+  p.drawRectangle({ x: 522, y: PAGE_H - 1070, width: 92, height: 100, color: leftBg }); // shelves
+  drawIcon(['M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z', 'M12 12v.01'], 430, 1020, 72);
+  drawIcon(['M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8', 'M10 12h4'], 568, 1020, 72);
+  replaceLine({ oldText: 'Rug', x: 408.7, y: 1494.8, size: 22.5, w: 42.1, font: medium, text: 'Fan', align: 'center', coverWidth: 70 });
+  replaceLine({ oldText: 'Shelves', x: 525.6, y: 1494.8, size: 22.5, w: 84.9, font: medium, text: 'Storage', align: 'center', coverWidth: 100 });
+
+  // 5. Guarantee card: name the cleaning checklist (the app's core trust feature).
+  const g1 = replaceLine({ oldText: 'Pickup, cleaning, storage and in-room delivery', x: 2719.5, y: 722.3, size: 27, w: 594.6, font: medium,
+    text: 'Pickup, checklist cleaning, storage and in-room', coverWidth: 640 });
+  replaceLine({ oldText: '— and a refund if an item isn’t as listed.', x: 2719.5, y: 684, size: 27, w: 502.2, font: medium,
+    text: 'delivery — and a refund if it isn’t as listed.', coverWidth: 640 });
+  if (g1.width > 620) console.warn('Guarantee line may be too wide:', g1.width);
+
+  // 6. QR code card in the empty space under "Who we serve" (same card style as above it).
+  const QR_URL = 'https://sriram-guni.github.io/relay-prototype/';
+  const qrPng = await QRCode.toBuffer(QR_URL, { margin: 0, width: 1200, errorCorrectionLevel: 'M', color: { dark: NAVY, light: '#FFFFFF' } });
+  const qr = await pdf.embedPng(qrPng);
+  const card = { x: 90, top: 2046, w: 679, h: 250, r: 18 };
+  const cy = PAGE_H - card.top;
+  const { x: cxL, w: cw, h: ch, r } = card;
+  p.drawSvgPath(
+    `M${r} 0H${cw - r}A${r} ${r} 0 0 1 ${cw} ${r}V${ch - r}A${r} ${r} 0 0 1 ${cw - r} ${ch}H${r}A${r} ${r} 0 0 1 0 ${ch - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`,
+    { x: cxL, y: cy, color: rgb(1, 1, 1) },
+  );
+  const qs = 190;
+  const qx = cxL + 30;
+  p.drawImage(qr, { x: qx, y: cy - ch / 2 - qs / 2, width: qs, height: qs });
+  const label = toRgb([0x4a, 0x4e, 0x66]);
+  const tx = qx + qs + 34;
+  const maxW = cxL + cw - 28 - tx;
+  const labelTracking = (213.4 - medium.widthOfTextAtSize('SELLERS · MAY', 24)) / 'SELLERS · MAY'.length;
+  drawTracked('TRY IT NOW', { x: tx, y: cy - 62, size: 24, font: medium, color: label, tracking: labelTracking });
+  p.drawText('Scan to open', { x: tx, y: cy - 112, size: 40, font: bold, color: toRgb([27, 31, 59]) });
+  p.drawText('the live app', { x: tx, y: cy - 156, size: 40, font: bold, color: toRgb([27, 31, 59]) });
+  const urlText = 'sriram-guni.github.io/relay-prototype';
+  const urlSize = Math.min(24, (maxW / medium.widthOfTextAtSize(urlText, 24)) * 24);
+  p.drawText(urlText, { x: tx, y: cy - 200, size: urlSize, font: medium, color: label });
+  p.node.addAnnot(
+    pdf.context.register(
+      pdf.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [cxL, cy - ch, cxL + cw, cy], Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: PDFString.of(QR_URL) } }),
+    ),
+  );
+}
+
 pdf.setTitle('Relay Trifold Poster (app screenshots)');
 const outPdf = join(outDir, basename(input).replace(/\.pdf$/i, '').replace(/\s*\(\d+\)$/, '') + ' - App Screens.pdf');
 writeFileSync(outPdf, await pdf.save());
@@ -202,4 +310,15 @@ function woffToSfnt(woff) {
     off += pad(t.orig);
   });
   return out;
+}
+
+/** Renders page 1 of a PDF and returns its 2D canvas context (for sampling colors). */
+async function renderPage(bytes, scale) {
+  const d = await getDocument({ data: new Uint8Array(bytes), standardFontDataUrl: 'node_modules/pdfjs-dist/standard_fonts/' }).promise;
+  const pg = await d.getPage(1);
+  const vp = pg.getViewport({ scale });
+  const c = createCanvas(Math.ceil(vp.width), Math.ceil(vp.height));
+  const ctx = c.getContext('2d');
+  await pg.render({ canvas: c, canvasContext: ctx, viewport: vp }).promise;
+  return ctx;
 }

@@ -52,7 +52,7 @@ export function CleaningPanel({ listing }: { listing: Listing }) {
           <ShieldCheck size={14} className="mt-[1px] shrink-0" aria-hidden="true" />
           {listing.relayChecked ? (
             <span>
-              <span className="font-semibold text-green">Relay-checked.</span> A Relay volunteer would also confirm condition before handoff
+              <span className="font-semibold text-green">Relay-checked.</span> Relay's pickup crew would also confirm condition before storing it
               (proposed process, simulated here).
             </span>
           ) : (
@@ -149,7 +149,7 @@ export function ItemDetail({ listingId }: { listingId: string }) {
   const pickup = (
     <section aria-labelledby="pickup-title">
       <SectionLabel>
-        <span id="pickup-title">Pickup plan</span>
+        <span id="pickup-title">How it gets to you</span>
       </SectionLabel>
       <div className="mt-2.5 divide-y divide-line rounded-[20px] border border-line bg-card">
         <div className="flex items-start gap-3 p-3.5">
@@ -157,8 +157,8 @@ export function ItemDetail({ listingId }: { listingId: string }) {
             <MapPin size={17} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-[12px] text-muted">Pickup</p>
-            <p className="text-[14.5px] font-semibold text-navy">{dorm.pickup}</p>
+            <p className="text-[12px] text-muted">Move-out · May 2027</p>
+            <p className="text-[14.5px] font-semibold text-navy">Crew picks it up from {listing.hall} Hall</p>
           </div>
           <span className="ml-auto shrink-0 rounded-full bg-sand px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">
             Proposed
@@ -169,13 +169,13 @@ export function ItemDetail({ listingId }: { listingId: string }) {
             <CalendarDays size={17} aria-hidden="true" />
           </span>
           <div>
-            <p className="text-[12px] text-muted">Move-in</p>
-            <p className="text-[14.5px] font-semibold text-navy">August 2027 · you choose the day</p>
+            <p className="text-[12px] text-muted">Summer → move-in · August 2027</p>
+            <p className="text-[14.5px] font-semibold text-navy">Cleaned, stored, then delivered to your room</p>
           </div>
         </div>
       </div>
       <p className="mt-2.5 text-[12px] leading-snug text-muted">
-        Prototype: pickup arrangements are simulated. Sellers, ratings and handoff points are illustrative.
+        Prototype: pickup, storage and delivery are a proposed service, simulated here. Sellers and ratings are illustrative.
       </p>
     </section>
   );
@@ -187,7 +187,7 @@ export function ItemDetail({ listingId }: { listingId: string }) {
   ) : claim ? (
     <div className="flex items-center gap-3">
       <div className="min-w-0 flex-1">
-        <p className="text-[12px] text-muted">Claimed for</p>
+        <p className="text-[12px] text-muted">Delivery day</p>
         <p className="truncate text-[15px] font-semibold text-navy">{formatMoveIn(claim.moveInDate)}</p>
       </div>
       <GhostButton
@@ -219,7 +219,7 @@ export function ItemDetail({ listingId }: { listingId: string }) {
           </GhostButton>
         )}
         <PrimaryButton type="button" className={`whitespace-nowrap ${stackCta ? 'col-span-2 w-full' : 'flex-1'}`} onClick={() => setSheet(true)}>
-          {deal !== undefined ? `Claim at ${formatPrice(deal)}` : 'Claim for move-in day'}
+          {deal !== undefined ? `Reserve at ${formatPrice(deal)}` : 'Reserve for move-in day'}
         </PrimaryButton>
       </div>
     </div>

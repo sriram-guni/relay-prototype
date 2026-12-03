@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CalendarDays, Check, MapPin, PackageCheck, Star } from 'lucide-react';
-import { dormInfo, formatMoveIn } from '../data/campus';
+import { formatMoveIn } from '../data/campus';
 import { sellerById } from '../data/seed';
 import type { Claim, ClaimStatus, Listing } from '../data/types';
 import { Price } from '../components/ListingCard';
@@ -11,12 +11,14 @@ import { useNav } from '../state/nav';
 import { useStore } from '../state/store';
 
 const STAGES: ClaimStatus[] = ['Reserved', 'Picked up', 'Complete'];
+/** Labels follow the poster's model: Relay delivers the item to the buyer's room. */
+const STAGE_LABEL: Record<ClaimStatus, string> = { Reserved: 'Reserved', 'Picked up': 'Delivered', Complete: 'Complete' };
 
 function Stepper({ status }: { status: ClaimStatus }) {
   const at = STAGES.indexOf(status);
   const finished = status === 'Complete';
   return (
-    <ol className="flex items-center" aria-label={`Status: ${status}`}>
+    <ol className="flex items-center" aria-label={`Status: ${STAGE_LABEL[status]}`}>
       {STAGES.map((s, i) => {
         const reached = i <= at;
         const current = i === at && !finished;
@@ -32,7 +34,7 @@ function Stepper({ status }: { status: ClaimStatus }) {
                 {reached && !current && <Check size={11} strokeWidth={3.4} />}
                 {current && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
               </span>
-              <span className={`text-[11.5px] font-semibold ${current ? 'text-navy' : reached ? 'text-green' : 'text-muted'}`}>{s}</span>
+              <span className={`text-[11.5px] font-semibold ${current ? 'text-navy' : reached ? 'text-green' : 'text-muted'}`}>{STAGE_LABEL[s]}</span>
             </span>
             {i < STAGES.length - 1 && (
               <span className={`mx-2 h-[2px] flex-1 rounded-full transition-colors duration-300 ${i < at ? 'bg-green' : 'bg-line'}`} aria-hidden="true" />
@@ -81,7 +83,7 @@ function ClaimCard({ claim, listing, index }: { claim: Claim; listing: Listing; 
           </p>
           <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-muted">
             <MapPin size={13} className="shrink-0 text-orange" aria-hidden="true" />
-            <span className="truncate">{dormInfo(listing.dorm).pickup}</span>
+            <span className="truncate">Delivered to your room</span>
           </p>
         </div>
       </div>
@@ -94,18 +96,18 @@ function ClaimCard({ claim, listing, index }: { claim: Claim; listing: Listing; 
         {claim.status === 'Reserved' && (
           <div className="flex items-center gap-3">
             <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-muted">
-              {first} is holding it for you. Confirm once it’s in your hands.
+              Relay picks it up at move-out and brings it to your room.
             </p>
             <PrimaryButton type="button" tone="navy" className="h-10 shrink-0 rounded-xl px-4 text-[13.5px]" onClick={() => setConfirming(true)}>
-              <PackageCheck size={16} aria-hidden="true" /> Confirm pickup
+              <PackageCheck size={16} aria-hidden="true" /> Confirm delivery
             </PrimaryButton>
           </div>
         )}
         {claim.status === 'Picked up' && (
           <div className="anim-fade-up">
-            <p className="text-[13px] font-semibold text-navy">How was the handoff with {first}?</p>
+            <p className="text-[13px] font-semibold text-navy">How was your item from {first}?</p>
             <div className="mt-1.5 flex items-center justify-between gap-2">
-              <RatingInput value={stars} onChange={setStars} label={`Rate your handoff with ${first}`} />
+              <RatingInput value={stars} onChange={setStars} label={`Rate your item from ${first}`} />
               <PrimaryButton
                 type="button"
                 className="h-10 shrink-0 rounded-xl px-4 text-[13.5px]"
@@ -126,7 +128,7 @@ function ClaimCard({ claim, listing, index }: { claim: Claim; listing: Listing; 
               <span className="grid h-5 w-5 place-items-center rounded-full bg-green text-white">
                 <Check size={12} strokeWidth={3.2} aria-hidden="true" />
               </span>
-              Handoff complete
+              In your room
             </p>
             <p className="flex items-center gap-0.5" aria-label={`You rated ${claim.rating} out of 5`}>
               {[1, 2, 3, 4, 5].map((n) => (
@@ -137,13 +139,13 @@ function ClaimCard({ claim, listing, index }: { claim: Claim; listing: Listing; 
         )}
       </div>
 
-      <Sheet open={confirming} onClose={() => setConfirming(false)} label="Confirm pickup" variant="dialog">
+      <Sheet open={confirming} onClose={() => setConfirming(false)} label="Confirm delivery" variant="dialog">
         <div className="p-6 text-center">
           <div className="mx-auto h-20 w-20 overflow-hidden rounded-2xl">
             <ListingImage listing={listing} />
           </div>
-          <h2 className="mt-4 font-display text-[21px] font-semibold tracking-[-0.02em] text-navy">Got the {listing.title}?</h2>
-          <p className="mt-1.5 text-[14px] leading-snug text-muted">Confirm only once it’s in your hands. This lets {first} know the handoff is done.</p>
+          <h2 className="mt-4 font-display text-[21px] font-semibold tracking-[-0.02em] text-navy">Is the {listing.title} in your room?</h2>
+          <p className="mt-1.5 text-[14px] leading-snug text-muted">Confirm once it’s been delivered. This releases payment to {first}.</p>
           <div className="mt-5 grid grid-cols-2 gap-2">
             <GhostButton type="button" onClick={() => setConfirming(false)}>
               Not yet
@@ -154,10 +156,10 @@ function ClaimCard({ claim, listing, index }: { claim: Claim; listing: Listing; 
               onClick={() => {
                 confirmPickup(claim.id);
                 setConfirming(false);
-                showToast('Pickup confirmed. Enjoy!', 'success');
+                showToast('Delivery confirmed. Enjoy!', 'success');
               }}
             >
-              Yes, I have it
+              Yes, it’s here
             </PrimaryButton>
           </div>
         </div>
@@ -185,14 +187,14 @@ export function MyClaims() {
             <span className="rounded-full bg-navy px-3 py-1.5 text-cream">
               {items.length} claimed
             </span>
-            <span className="rounded-full border border-line bg-card px-3 py-1.5 text-ink">{active} awaiting pickup or rating</span>
+            <span className="rounded-full border border-line bg-card px-3 py-1.5 text-ink">{active} awaiting delivery or rating</span>
           </div>
           <div className={desktop ? 'mt-6 grid grid-cols-2 items-start gap-5' : 'mt-4 space-y-3.5'}>
             {items.map((x, i) => (
               <ClaimCard key={x.claim.id} claim={x.claim} listing={x.listing} index={i} />
             ))}
           </div>
-          <p className="mt-5 text-center text-[12px] text-muted">Prototype: claims, pickups and ratings are simulated.</p>
+          <p className="mt-5 text-center text-[12px] text-muted">Prototype: reservations, deliveries and ratings are simulated.</p>
         </>
       ) : (
         <EmptyState

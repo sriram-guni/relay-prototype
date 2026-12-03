@@ -61,9 +61,9 @@ Then open `http://localhost:4173`.
 | Screen | What it shows |
 | --- | --- |
 | **Discover** | Search, residence-area filters (ISR, FAR, PAR, Ikenberry), category chips, price sort, 12 seeded listings, a featured Relay-checked ISR mini fridge |
-| **Item detail** | Seller rating, condition, a category-specific *Cleaned. Checked. Ready.* checklist, the proposed pickup point, and the **Claim for move-in day** flow |
+| **Item detail** | Seller rating, condition, a category-specific *Cleaned. Checked. Ready.* checklist, how it gets to you (crew pickup, summer storage, in-room delivery), and the **Reserve for move-in day** flow |
 | **List an item** | Full listing form with a required cleaning checklist, soft-goods restriction, Free / Set price toggle, optional photo upload, and a **Try sample** shortcut |
-| **My claims** | Reserved → Picked up → Complete, with pickup confirmation and a 5-star rating |
+| **My claims** | Reserved → Delivered → Complete, with delivery confirmation and a 5-star rating |
 
 The **AR** avatar (top right of Discover, or of the desktop navigation bar) opens **Reset demo**, which restores listings, claims, ratings, filters, the form and the current screen.
 
@@ -79,7 +79,7 @@ Everything is in [`poster-assets/`](poster-assets):
 | `B-fridge-detail-phone.png`, `B-fridge-checklist-phone.png`, `B-fridge-detail-full-screen.png` | The ISR fridge listing, its cleaning checklist, and a full-length scroll |
 | `C-claim-date-phone.png`, `C-claim-success-phone.png`, `C-my-claims-phone.png` | Picking a move-in day, "It's yours!", and the move-in lineup |
 | `E-list-item-phone.png`, `E-list-checklist-phone.png` | The listing form and its required checklist |
-| `D-process-cream.png`, `D-process-navy.png`, `D-process-transparent.png` | LIST → CLAIM → PICK UP graphic |
+| `D-process-cream.png`, `D-process-navy.png`, `D-process-transparent.png` | LIST → RESERVE → DELIVERED graphic |
 | `relay-logo.svg`, `relay-logo-on-navy.svg`, `relay-mark.svg`, `relay-app-icon.svg` (+ PNGs) | Vector logo (wordmark converted to outlines, so it prints correctly anywhere) |
 | `booth-desktop-view.png` | The full laptop composition, as judges will see it |
 | `F-desktop-app-discover.png`, `F-desktop-app-detail.png` | The standalone desktop app (Discover and the fridge product page) |

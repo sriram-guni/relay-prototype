@@ -62,7 +62,7 @@ function MoveInStrip({ desktop }: { desktop: boolean }) {
       </svg>
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-orange">Fall 2027 move-in</p>
-        <p className={`mt-0.5 font-medium leading-snug ${desktop ? 'text-[15.5px]' : 'text-[14px]'}`}>Claim it now. Pick it up when you arrive.</p>
+        <p className={`mt-0.5 font-medium leading-snug ${desktop ? 'text-[15.5px]' : 'text-[14px]'}`}>Reserve it now. It’s in your room when you arrive.</p>
       </div>
       <div className="shrink-0 rounded-[14px] bg-cream px-3 py-1.5 text-center text-navy">
         <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-orange-deep">Aug</p>

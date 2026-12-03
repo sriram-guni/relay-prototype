@@ -99,7 +99,7 @@ async function framed(page, name) {
 
 async function claim(page, id, dayLabel, confirmLabel) {
   await page.locator(`#screen-discover [data-listing="${id}"]`).click();
-  await page.getByRole('button', { name: 'Claim for move-in day' }).click();
+  await page.getByRole('button', { name: 'Reserve for move-in day' }).click();
   await page.getByRole('radio', { name: dayLabel }).click();
   await page.getByRole('button', { name: confirmLabel }).click();
   await page.getByText("It's yours!").waitFor();
@@ -146,7 +146,7 @@ const nav = (page, n) => page.getByRole('navigation').getByRole('button', { name
   });
   await framed(page, 'B-fridge-checklist-phone');
 
-  await page.getByRole('button', { name: 'Claim for move-in day' }).click();
+  await page.getByRole('button', { name: 'Reserve for move-in day' }).click();
   await page.getByRole('radio', { name: 'Friday, Aug 20, 2027' }).click();
   await framed(page, 'C-claim-date-phone');
   await page.getByRole('button', { name: 'Confirm for Fri, Aug 20' }).click();
@@ -158,8 +158,8 @@ const nav = (page, n) => page.getByRole('navigation').getByRole('button', { name
   await claim(page, 'l-lamp-nugent', 'Saturday, Aug 21, 2027', 'Confirm for Sat, Aug 21');
   await page.getByRole('dialog').getByRole('button', { name: 'View my claims' }).click();
   const lamp = page.locator('article', { hasText: 'Adjustable Desk Lamp' });
-  await lamp.getByRole('button', { name: 'Confirm pickup' }).click();
-  await page.getByRole('button', { name: 'Yes, I have it' }).click();
+  await lamp.getByRole('button', { name: 'Confirm delivery' }).click();
+  await page.getByRole('button', { name: 'Yes, it’s here' }).click();
   await lamp.getByRole('radio', { name: '5 stars' }).click();
   await lamp.getByRole('button', { name: 'Submit rating' }).click();
   await nav(page, 'Discover').click();

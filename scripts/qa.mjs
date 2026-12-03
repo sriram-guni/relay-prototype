@@ -109,12 +109,12 @@ await check('fridge card opens the correct detail', async () => {
   await disc.locator('[data-listing="l-fridge-townsend"]').click();
   await page.getByRole('heading', { name: 'Compact Mini Fridge' }).waitFor();
   const t = await page.locator('.z-40').innerText();
-  for (const s of ['Maya Chen', '4.9', '12 handoffs', 'Cleaned. Checked. Ready.', 'Fully defrosted', 'Cooling tested', 'ISR designated meeting area', 'August 2027'])
+  for (const s of ['Maya Chen', '4.9', '12 handoffs', 'Cleaned. Checked. Ready.', 'Fully defrosted', 'Cooling tested', 'Crew picks it up from Townsend Hall', 'August 2027'])
     expect(t.includes(s), `missing "${s}"`);
 });
 await shot('02-detail');
 await check('claim sheet requires a date, then confirms', async () => {
-  await page.getByRole('button', { name: 'Claim for move-in day' }).click();
+  await page.getByRole('button', { name: 'Reserve for move-in day' }).click();
   const confirm = page.getByRole('button', { name: 'Choose a day to continue' });
   expect(await confirm.isDisabled(), 'confirm should be disabled');
   await page.getByRole('radio', { name: 'Friday, Aug 20, 2027' }).click();
@@ -131,7 +131,7 @@ await check('"View my claims" shows the fridge with the chosen date', async () =
   const t = await c.innerText();
   expect(t.includes('Friday, Aug 20, 2027'), 'date missing');
   expect(t.includes('Reserved'), 'status missing');
-  expect(t.includes('ISR designated meeting area'), 'pickup missing');
+  expect(t.includes('Delivered to your room'), 'delivery missing');
 });
 await check('claimed fridge disappears from Discover (11 left)', async () => {
   await navBtn('Discover').click();
@@ -145,18 +145,18 @@ await check('bottom nav badge shows 1 active claim', async () => {
 console.log('\nMy claims: pickup + rating');
 await check('confirm pickup dialog → Picked up', async () => {
   await navBtn('My claims').click();
-  await page.getByRole('button', { name: 'Confirm pickup' }).click();
-  await page.getByRole('dialog', { name: 'Confirm pickup' }).waitFor();
+  await page.getByRole('button', { name: 'Confirm delivery' }).click();
+  await page.getByRole('dialog', { name: 'Confirm delivery' }).waitFor();
   await shot('05-pickup-dialog');
-  await page.getByRole('button', { name: 'Yes, I have it' }).click();
-  await page.getByText('How was the handoff with Maya?').waitFor();
+  await page.getByRole('button', { name: 'Yes, it’s here' }).click();
+  await page.getByText('How was your item from Maya?').waitFor();
 });
 await check('rating requires a star; submit → Complete', async () => {
   const submit = page.getByRole('button', { name: 'Submit rating' });
   expect(await submit.isDisabled(), 'submit should be disabled before rating');
   await page.getByRole('radio', { name: '5 stars' }).click();
   await submit.click();
-  await page.getByText('Handoff complete').waitFor();
+  await page.getByText('In your room', { exact: true }).waitFor();
   expect((await page.getByLabel('You rated 5 out of 5').count()) === 1, 'rating not stored');
   expect((await page.getByRole('button', { name: 'Submit rating' }).count()) === 0, 'duplicate rating possible');
 });
@@ -237,7 +237,7 @@ await check('reset restores listings, claims, filters, form and screen', async (
 await check('claim flow works again after reset (repeatable demo)', async () => {
   await navBtn('Discover').click();
   await disc.locator('[data-listing="l-fridge-townsend"]').click();
-  await page.getByRole('button', { name: 'Claim for move-in day' }).click();
+  await page.getByRole('button', { name: 'Reserve for move-in day' }).click();
   await page.getByRole('radio', { name: 'Saturday, Aug 21, 2027' }).click();
   await page.getByRole('button', { name: 'Confirm for Sat, Aug 21' }).click();
   await page.getByText("It's yours!").waitFor();
@@ -281,7 +281,7 @@ console.log('\nDesktop app (?view=desktop)');
     await dd.locator('[data-listing="l-fridge-townsend"]').click();
     await d.getByRole('heading', { name: 'Compact Mini Fridge' }).waitFor();
     await d.getByRole('heading', { name: 'Cleaned. Checked. Ready.' }).waitFor();
-    await d.getByRole('button', { name: 'Claim for move-in day' }).click();
+    await d.getByRole('button', { name: 'Reserve for move-in day' }).click();
     await d.getByRole('radio', { name: 'Thursday, Aug 19, 2027' }).click();
     await d.getByRole('button', { name: 'Confirm for Thu, Aug 19' }).click();
     await d.getByText("It's yours!").waitFor();
@@ -290,11 +290,11 @@ console.log('\nDesktop app (?view=desktop)');
     expect((await dcards()) === 11, 'fridge still listed');
   });
   await check('pickup confirmation and rating on desktop', async () => {
-    await d.getByRole('button', { name: 'Confirm pickup' }).click();
-    await d.getByRole('button', { name: 'Yes, I have it' }).click();
+    await d.getByRole('button', { name: 'Confirm delivery' }).click();
+    await d.getByRole('button', { name: 'Yes, it’s here' }).click();
     await d.getByRole('radio', { name: '4 stars' }).click();
     await d.getByRole('button', { name: 'Submit rating' }).click();
-    await d.getByText('Handoff complete').waitFor();
+    await d.getByText('In your room', { exact: true }).waitFor();
   });
   await check('listing form with live preview, checklist enforcement, publish', async () => {
     await dnav('List an item').click();
@@ -312,7 +312,7 @@ console.log('\nDesktop app (?view=desktop)');
     expect(!d.url().includes('view=desktop'), 'url still desktop');
     expect((await d.locator('#app-frame').boundingBox()).width < 500, 'not phone frame');
     await dnav('My claims').click();
-    await d.locator('#screen-claims').getByText('Handoff complete').waitFor();
+    await d.locator('#screen-claims').getByText('In your room', { exact: true }).waitFor();
     await d.getByRole('radio', { name: 'Desktop' }).click();
     expect(d.url().includes('view=desktop'), 'url missing view=desktop');
   });

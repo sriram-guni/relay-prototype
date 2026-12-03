@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CircleAlert, Handshake, ImagePlus, Info, Sparkles, Trash2, TrendingUp, WandSparkles, Zap } from 'lucide-react';
 import { suggestPrice } from '../data/pricing';
-import { CATEGORIES, CLEANING_STEPS, CONDITIONS, DORM_AREAS, dormInfo, findRestrictedWord } from '../data/campus';
+import { CATEGORIES, CLEANING_STEPS, CONDITIONS, DORM_AREAS, findRestrictedWord } from '../data/campus';
 import { CATEGORY_FALLBACK_ART } from '../data/seed';
 import type { Category, Condition, DormArea, Listing } from '../data/types';
 import { ListingCard } from '../components/ListingCard';
@@ -527,7 +527,7 @@ function ListingPreview({ form: f, done, total }: { form: Form; done: number; to
   };
   const rows: { label: string; value: string; ok: boolean }[] = [
     { label: 'Cleaning checklist', value: total ? `${done} of ${total} steps` : 'Choose a category', ok: total > 0 && done === total },
-    { label: 'Pickup point', value: f.dorm ? dormInfo(f.dorm).pickup : 'Choose your residence area', ok: !!f.dorm && !!f.hall },
+    { label: 'Pickup', value: f.hall ? `Crew collects from ${f.hall} at move-out` : 'Choose your residence hall', ok: !!f.dorm && !!f.hall },
     { label: 'Move-in claims', value: 'Aug 18–22, 2027', ok: true },
   ];
   return (
