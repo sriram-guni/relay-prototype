@@ -174,7 +174,7 @@ function DeskFan({ id, c }: { id: string; c: string }) {
       {/* base */}
       <path d="M136 328 L148 300 Q151 294 158 294 L242 294 Q249 294 252 300 L264 328 Z" fill={darken(c, 0.08)} />
       <path d="M150 300 Q152 294 158 294 L242 294 Q248 294 250 300 Z" fill={lighten(c, 0.4)} />
-      <circle cx={232} cy={312} r={6} fill="#F28C28" />
+      <circle cx={232} cy={312} r={6} fill="#E8632B" />
       <rect x={158} y={309} width={30} height={5} rx={2.5} fill={darken(c, 0.2)} />
       {/* neck */}
       <rect x={191} y={236} width={18} height={62} rx={6} fill={darken(c, 0.06)} />
@@ -228,7 +228,7 @@ function TowerFan({ id, c }: { id: string; c: string }) {
       <rect x={216} y={70} width={14} height={240} rx={7} fill={darken(c, 0.2)} opacity={0.6} />
       {/* panel */}
       <rect x={184} y={80} width={32} height={20} rx={6} fill={darken(c, 0.35)} />
-      <circle cx={193} cy={90} r={3} fill="#F28C28" />
+      <circle cx={193} cy={90} r={3} fill="#E8632B" />
       <rect x={200} y={88} width={10} height={4} rx={2} fill={lighten(c, 0.4)} />
       {/* grille */}
       {Array.from({ length: 7 }).map((_, i) => (
@@ -237,7 +237,7 @@ function TowerFan({ id, c }: { id: string; c: string }) {
       {/* remote */}
       <rect x={258} y={316} width={42} height={12} rx={4} fill={darken(c, 0.1)} />
       <rect x={258} y={316} width={42} height={4} rx={2} fill={lighten(c, 0.2)} />
-      <circle cx={266} cy={322} r={1.8} fill="#F28C28" />
+      <circle cx={266} cy={322} r={1.8} fill="#E8632B" />
       <circle cx={274} cy={322} r={1.8} fill={lighten(c, 0.4)} />
     </g>
   );
@@ -249,7 +249,7 @@ function DrawerTower({ id, c }: { id: string; c: string }) {
   const w = 128;
   const h = 190;
   const f = boxFaces(x, y, w, h, 36, c, 7);
-  const tints = ['#F28C28', '#14213D', '#287A5A'];
+  const tints = ['#E8632B', '#14213D', '#287A5A'];
   return (
     <g>
       <Shadow id={id} cx={x + (w + f.dx) / 2} cy={328} rx={(w + f.dx) / 2 + 8} />
@@ -293,8 +293,8 @@ function RollingCart({ id, c }: { id: string; c: string }) {
       <path d={`M${x + 49} ${trays[0] - 30} C${x + 60} ${trays[0] - 74} ${x + 76} ${trays[0] - 60} ${x + 68} ${trays[0] - 38}Z`} fill="#3E6A47" />
       <path d={`M${x + 49} ${trays[0] - 30} C${x + 46} ${trays[0] - 70} ${x + 56} ${trays[0] - 72} ${x + 54} ${trays[0] - 40}Z`} fill="#5D8C62" />
       {/* mug */}
-      <rect x={x + 92} y={trays[0] - 22} width={26} height={28} rx={5} fill="#F28C28" />
-      <path d={`M${x + 118} ${trays[0] - 16} q10 0 10 8 q0 8 -10 8`} stroke="#F28C28" strokeWidth={4} fill="none" />
+      <rect x={x + 92} y={trays[0] - 22} width={26} height={28} rx={5} fill="#E8632B" />
+      <path d={`M${x + 118} ${trays[0] - 16} q10 0 10 8 q0 8 -10 8`} stroke="#E8632B" strokeWidth={4} fill="none" />
     </g>,
     <g key="t1">
       <rect x={x + 24} y={trays[1] - 14} width={70} height={11} rx={2} fill="#14213D" />
@@ -352,7 +352,7 @@ function DeskCaddy({ id, c }: { id: string; c: string }) {
       {/* tray */}
       {tray.side}
       {tray.top}
-      <rect x={214} y={232} width={40} height={40} rx={2} fill="#F28C28" transform="rotate(-8 234 252)" />
+      <rect x={214} y={232} width={40} height={40} rx={2} fill="#E8632B" transform="rotate(-8 234 252)" />
       <rect x={252} y={240} width={34} height={34} rx={2} fill="#FFE7B8" transform="rotate(6 269 257)" />
       <rect x={190} y={262} width={112} height={62} rx={6} fill={`url(#${mesh})`} />
       <rect x={190} y={262} width={112} height={4} rx={2} fill={lighten(c, 0.25)} />
@@ -360,7 +360,7 @@ function DeskCaddy({ id, c }: { id: string; c: string }) {
       {cup.side}
       {cup.top}
       {[
-        { x1: 146, x2: 134, col: '#F28C28', top: 104 },
+        { x1: 146, x2: 134, col: '#E8632B', top: 104 },
         { x1: 160, x2: 166, col: '#E8C15A', top: 96 },
         { x1: 174, x2: 188, col: '#F7F4EC', top: 118 },
       ].map((p) => (
@@ -433,7 +433,7 @@ function Microwave({ id, c }: { id: string; c: string }) {
       <rect x={x + 146} y={y + 8} width={w - 154} height={h - 16} rx={6} fill={panel} />
       <rect x={x + 154} y={y + 18} width={w - 170} height={16} rx={3} fill="#1B212C" />
       {[0, 1, 2].map((i) => (
-        <rect key={i} x={x + 160 + i * 8} y={y + 23} width={5} height={6} rx={1} fill="#F28C28" opacity={0.95} />
+        <rect key={i} x={x + 160 + i * 8} y={y + 23} width={5} height={6} rx={1} fill="#E8632B" opacity={0.95} />
       ))}
       {[0, 1, 2].map((r) =>
         [0, 1, 2].map((k) => <rect key={`${r}${k}`} x={x + 156 + k * 11} y={y + 44 + r * 10} width={8} height={5} rx={2} fill={btn} />),

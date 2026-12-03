@@ -15,7 +15,7 @@ export function CleaningPanel({ listing }: { listing: Listing }) {
   const steps = listing.cleaning;
   return (
     <section aria-labelledby="clean-title" className="relative overflow-hidden rounded-[24px] border border-green/15 bg-green-light p-5">
-      <svg className="pointer-events-none absolute -right-6 -top-8 opacity-[0.09]" width="150" height="150" viewBox="0 0 48 48" aria-hidden="true">
+      <svg className="pointer-events-none absolute -bottom-10 -right-8 opacity-[0.07]" width="170" height="170" viewBox="0 0 48 48" aria-hidden="true">
         <path d="M13 18.5h21M28.5 13l5.5 5.5-5.5 5.5" stroke="#287A5A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
         <path d="M35 29.5H14M19.5 24 14 29.5l5.5 5.5" stroke="#287A5A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>

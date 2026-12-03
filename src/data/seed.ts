@@ -15,7 +15,7 @@ const B = {
 };
 
 export const SELLERS: Seller[] = [
-  { id: 's-maya', name: 'Maya Chen', initials: 'MC', rating: 4.9, handoffs: 12, dorm: 'ISR', hall: 'Townsend', note: 'Junior · Moving to an apartment', avatarColor: '#F28C28' },
+  { id: 's-maya', name: 'Maya Chen', initials: 'MC', rating: 4.9, handoffs: 12, dorm: 'ISR', hall: 'Townsend', note: 'Junior · Moving to an apartment', avatarColor: '#E8632B' },
   { id: 's-dev', name: 'Dev Patel', initials: 'DP', rating: 4.8, handoffs: 7, dorm: 'Ikenberry', hall: 'Nugent', note: 'Sophomore · Studying abroad', avatarColor: '#287A5A' },
   { id: 's-olivia', name: 'Olivia Martinez', initials: 'OM', rating: 5.0, handoffs: 3, dorm: 'FAR', hall: 'Oglesby', note: 'Sophomore · Moving off campus', avatarColor: '#5B6B8C' },
   { id: 's-marcus', name: 'Marcus Johnson', initials: 'MJ', rating: 4.7, handoffs: 9, dorm: 'PAR', hall: 'Babcock', note: 'Junior · Moving to a house', avatarColor: '#B5643A' },
@@ -124,7 +124,7 @@ export const SEED_LISTINGS: Listing[] = [
       'Clips onto a bunk rail or desk shelf. Flexible neck and a warm white bulb. The clamp padding is a bit worn but still grips firmly.',
     sellerId: 's-ethan',
     relayChecked: false,
-    art: { kind: 'clip-lamp', body: '#F28C28', backdrop: B.clay },
+    art: { kind: 'clip-lamp', body: '#E8632B', backdrop: B.clay },
     cleaning: CLEANING_STEPS.Lamp,
     postedLabel: 'Listed 5d ago',
   },
@@ -229,7 +229,7 @@ export const SEED_LISTINGS: Listing[] = [
 /** Default art for each category, used when a student publishes without a photo. */
 export const CATEGORY_FALLBACK_ART = {
   Fridge: { kind: 'mini-fridge', body: '#ECEAE4', backdrop: B.sand },
-  Lamp: { kind: 'desk-lamp', body: '#F28C28', backdrop: B.butter },
+  Lamp: { kind: 'desk-lamp', body: '#E8632B', backdrop: B.butter },
   Fan: { kind: 'desk-fan', body: '#F3F1EC', backdrop: B.mist },
   Storage: { kind: 'drawer-tower', body: '#F7F6F2', backdrop: B.sage },
   Microwave: { kind: 'microwave', body: '#E9E6DF', backdrop: B.blush },

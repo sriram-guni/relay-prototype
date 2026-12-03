@@ -73,7 +73,7 @@ export function ClaimSheet({ listing, open, onClose, agreedPrice }: { listing: L
                     onClick={() => setDate(d.iso)}
                     className={`press relative flex h-[76px] flex-col items-center justify-center rounded-2xl border ${
                       on
-                        ? 'border-orange bg-orange text-white shadow-[0_10px_22px_-12px_rgba(242,140,40,0.9)]'
+                        ? 'border-orange bg-orange text-white shadow-[0_10px_22px_-12px_rgba(232,99,43,0.9)]'
                         : 'border-line bg-card text-navy hover:border-[#d5cfc3]'
                     }`}
                   >

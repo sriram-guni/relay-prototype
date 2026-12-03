@@ -21,7 +21,7 @@ export function ProcessSteps({ scale = 1, tone = 'light' }: { scale?: number; to
             <svg className="block h-full w-full" viewBox="0 0 100 52" preserveAspectRatio="none">
               <path
                 d={i === 0 ? 'M0 26 C 30 6, 70 6, 100 26' : 'M0 26 C 30 46, 70 46, 100 26'}
-                stroke="#F28C28"
+                stroke="#E8632B"
                 strokeWidth={2.2 * scale}
                 strokeDasharray={`0.1 ${7 * scale}`}
                 strokeLinecap="round"

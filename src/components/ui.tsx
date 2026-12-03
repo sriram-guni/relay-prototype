@@ -105,7 +105,7 @@ export function PrimaryButton({
       {...props}
       className={`press inline-flex h-[52px] items-center justify-center gap-2 rounded-2xl px-6 text-[15.5px] font-semibold tracking-[-0.01em] disabled:opacity-45 ${
         tone === 'orange'
-          ? 'bg-orange text-white shadow-[0_8px_20px_-8px_rgba(242,140,40,0.7)] hover:bg-orange-deep'
+          ? 'bg-orange text-white shadow-[0_8px_20px_-8px_rgba(232,99,43,0.7)] hover:bg-orange-deep'
           : 'bg-navy text-cream shadow-[0_8px_20px_-10px_rgba(20,33,61,0.6)] hover:bg-ink'
       } ${className}`}
     >
@@ -269,7 +269,7 @@ export function SuccessCheck({ size = 76 }: { size?: number }) {
   return (
     <div className="relative grid place-items-center" style={{ width: size, height: size }}>
       <span className="anim-ring absolute inset-0 rounded-full bg-orange/40" aria-hidden="true" />
-      <span className="anim-pop relative grid h-full w-full place-items-center rounded-full bg-orange shadow-[0_14px_30px_-10px_rgba(242,140,40,0.8)]">
+      <span className="anim-pop relative grid h-full w-full place-items-center rounded-full bg-orange shadow-[0_14px_30px_-10px_rgba(232,99,43,0.8)]">
         <svg width={size * 0.46} height={size * 0.46} viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path className="draw-check" d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

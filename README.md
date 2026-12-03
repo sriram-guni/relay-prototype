@@ -92,7 +92,7 @@ Phone screenshots are 3× resolution with transparent corners, so they stay cris
 | --- | --- |
 | Navy (type) | `#14213D` |
 | Cream (background) | `#F7F4EC` |
-| Orange (actions) | `#F28C28` |
+| Orange (actions, logo) | `#E8632B` (darker text: `#B8461A`) |
 | Trust green | `#287A5A` |
 | Muted ink | `#657083` |
 

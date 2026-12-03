@@ -46,7 +46,7 @@ function HeroTitle({ desktop }: { desktop: boolean }) {
       <span className="relative inline-block">
         is here.
         <svg className="absolute -bottom-1.5 left-0 w-full" height="9" viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M2 6.5 C 25 1.5, 55 1.5, 98 5" stroke="#F28C28" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path d="M2 6.5 C 25 1.5, 55 1.5, 98 5" stroke="#E8632B" strokeWidth="3" fill="none" strokeLinecap="round" />
         </svg>
       </span>
     </h1>
@@ -57,8 +57,8 @@ function MoveInStrip({ desktop }: { desktop: boolean }) {
   return (
     <div className={`relative flex items-center gap-3 overflow-hidden rounded-[20px] bg-navy text-cream ${desktop ? 'py-4 pl-5 pr-4' : 'py-2.5 pl-4 pr-3'}`}>
       <svg className="pointer-events-none absolute -right-6 -top-8 opacity-[0.16]" width="150" height="110" viewBox="0 0 150 110" aria-hidden="true">
-        <path d="M10 100 C 40 10, 90 10, 140 60" stroke="#F28C28" strokeWidth="2" fill="none" />
-        <circle cx="140" cy="60" r="4" fill="#F28C28" />
+        <path d="M10 100 C 40 10, 90 10, 140 60" stroke="#E8632B" strokeWidth="2" fill="none" />
+        <circle cx="140" cy="60" r="4" fill="#E8632B" />
       </svg>
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-orange">Fall 2027 move-in</p>
