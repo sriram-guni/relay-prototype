@@ -65,6 +65,10 @@ npm run deploy
 
 It builds with the config in `.env.firebase` and uploads `dist/` to Firebase Hosting. The first time, sign in to Firebase with `npx firebase-tools login`. The project is set in `.firebaserc`. `npm run dev:firebase` runs the same build locally against the real project.
 
+**Verification links open Relay itself.** In the Firebase console, **Authentication → Templates → Email address verification → edit (pencil) → Customize action URL** is set to `https://relay-prototype-1a29.web.app/`. Relay then finishes verification from the link (`?mode=verifyEmail&oobCode=…`). Firebase's built-in link page does not work for this project: its emails carry an empty `apiKey`, so that page shows "The selected page mode is invalid".
+
+School (Outlook) and QQ/Foxmail inboxes may block or quarantine Firebase's default sender `noreply@relay-prototype-1a29.firebaseapp.com`; Gmail receives it. Setting a custom SMTP sender under **Authentication → Templates → SMTP settings** improves delivery.
+
 `.env.firebase` holds the project's web config. Firebase designs this config to be public, so it is committed. Email/Password sign-in must be turned on in the Firebase console (**Authentication → Sign-in method**).
 
 ## Other commands

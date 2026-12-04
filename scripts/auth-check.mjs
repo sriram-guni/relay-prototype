@@ -49,6 +49,14 @@ async function clickEmailLink(email) {
   if (!r.ok) throw new Error(`verification link failed: ${r.status}`);
 }
 
+/** The code from the newest verification email, for links that open Relay itself. */
+async function emailCode(email) {
+  const { oobCodes = [] } = await (await fetch(`${EMU}/emulator/v1/projects/${PROJECT}/oobCodes`)).json();
+  const code = oobCodes.filter((c) => c.email === email && c.requestType === 'VERIFY_EMAIL').pop();
+  if (!code) throw new Error(`no verification email for ${email}`);
+  return code.oobCode;
+}
+
 // ---- App in emulator mode -----------------------------------------------------------------
 const server = await createServer({ mode: 'emulator', server: { port: 5198, strictPort: false }, logLevel: 'error' });
 await server.listen();
@@ -264,6 +272,74 @@ await check('wrong password shows a clear message; right password signs in', asy
     await p.getByText('Pick your move-in day').waitFor({ timeout: 8000 });
   });
   await ctx3.close();
+}
+
+{
+  // The emailed link opens Relay itself (?mode=verifyEmail&oobCode=…), as set in
+  // Firebase → Authentication → Templates → action URL.
+  console.log('\nVerification link that opens Relay');
+  const register = async (p, name, email, password) => {
+    await p.getByRole('button', { name: 'Profile and demo options' }).click();
+    await p.getByRole('menuitem', { name: 'Create account' }).click();
+    const dlg = p.getByRole('dialog');
+    await dlg.getByLabel('Your name').fill(name);
+    await dlg.getByLabel('Email').fill(email);
+    await dlg.getByLabel('Password', { exact: true }).fill(password);
+    await dlg.getByRole('button', { name: 'Create account', exact: true }).click();
+    await dlg.getByText('Check your email').waitFor();
+  };
+  const linkFor = async (email) => `${url}?mode=verifyEmail&oobCode=${await emailCode(email)}&apiKey=&lang=en`;
+
+  const ctx4 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const a = await ctx4.newPage();
+  watch(a);
+  await a.goto(url, { waitUntil: 'networkidle' });
+  let used;
+  await check('link opened in the same browser verifies and tidies the address', async () => {
+    await register(a, 'Dana Fox', 'dana@illinois.edu', 'dana-pass-123');
+    used = await linkFor('dana@illinois.edu');
+    const b = await ctx4.newPage();
+    watch(b);
+    await b.goto(used, { waitUntil: 'networkidle' });
+    await b.getByText('Email verified. You’re all set.').waitFor({ timeout: 8000 });
+    expect(!b.url().includes('oobCode'), `address still has the code: ${b.url()}`);
+    await signedInAs(b, 'DF');
+    await shot('auth-05-link-verified', b);
+    await b.close();
+  });
+  await check('the tab that was waiting moves on by itself', async () => {
+    await a.getByRole('heading', { name: 'Check your email' }).waitFor({ state: 'detached', timeout: 10000 });
+    await a.getByRole('button', { name: 'Profile and demo options' }).click();
+    await a.getByText('dana@illinois.edu').waitFor();
+    await a.keyboard.press('Escape');
+  });
+  await ctx4.close();
+
+  const ctx5 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const c = await ctx5.newPage();
+  watch(c);
+  await check('a used link says so and offers sign-in', async () => {
+    await c.goto(used, { waitUntil: 'networkidle' });
+    await c.getByRole('dialog').getByText('That link has expired or was already used.', { exact: false }).waitFor({ timeout: 8000 });
+    await c.keyboard.press('Escape');
+  });
+  await check('link opened on another device (signed out) verifies, then sign-in needs no extra step', async () => {
+    const ctx6 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const reg = await ctx6.newPage();
+    watch(reg);
+    await reg.goto(url, { waitUntil: 'networkidle' });
+    await register(reg, 'Eli Park', 'eli@illinois.edu', 'eli-pass-1234');
+    await c.goto(await linkFor('eli@illinois.edu'), { waitUntil: 'networkidle' });
+    const dlg = c.getByRole('dialog');
+    await dlg.getByText('Your email is verified. Sign in to continue.').waitFor({ timeout: 8000 });
+    await dlg.getByLabel('Email').fill('eli@illinois.edu');
+    await dlg.getByLabel('Password', { exact: true }).fill('eli-pass-1234');
+    await dlg.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await c.getByText('Signed in', { exact: true }).waitFor();
+    expect((await c.getByText('Check your email').count()) === 0, 'asked to verify again');
+    await ctx6.close();
+  });
+  await ctx5.close();
 }
 
 await check('Reset demo keeps you signed in', async () => {
