@@ -37,7 +37,7 @@ npm run preview
 
 Then open `http://localhost:4173`.
 
-- No backend, accounts, API keys or Wi-Fi needed. Fonts, images and icons are bundled.
+- No backend, accounts, API keys or Wi-Fi needed. Fonts, images and icons are bundled. (Want sign-in? See *Accounts* below.)
 - Refreshing the page also resets the demo.
 - **Two views on a laptop**, switched with the **Phone / Desktop** toggle:
   - **Phone** (default): the phone-sized app next to the brand panel. Best for the booth pitch.
@@ -45,11 +45,37 @@ Then open `http://localhost:4173`.
   - Both views share the same data, so a claim made in one shows up in the other. Desktop needs a window at least 1024 px wide; narrower windows fall back to the phone app.
 - On a phone, it is always the normal full-screen mobile app.
 
+## Accounts: sign in and create an account (optional backend)
+
+A small Node server in [`server/index.mjs`](server/index.mjs) (no extra packages) serves the app and adds real accounts:
+
+```bash
+npm start
+```
+
+It builds the app, then prints the addresses to open, and a QR code for phones:
+
+- **On this computer:** `http://localhost:8787`
+- **On the same Wi-Fi:** `http://<laptop-ip>:8787`. Phones must be on the same network as the laptop. Campus Wi-Fi may block devices from reaching each other; a phone hotspot that the laptop joins avoids that. Try it before the booth opens.
+
+What it does:
+
+- **Create account** (name, email, password of at least 8 characters) and **Sign in**, from the avatar menu at the top right.
+- Browsing stays open to everyone. **Reserve**, **Offer** and **Publish listing** ask a guest to sign in first, then carry on where they were.
+- You stay signed in after a reload or a server restart, until you choose **Sign out**. **Reset demo** does not sign you out.
+- Listings you publish show your own name.
+- Passwords are hashed with scrypt. The session is an HttpOnly cookie, and only a hash of it is stored. Accounts are saved in `server/accounts.json` (not committed). Delete that file to remove every account.
+- The server runs over plain HTTP on the local network, so this is for a demo, not for real passwords. There is no email verification, password reset or student check yet.
+- Accounts only appear when the page comes from this server. The GitHub Pages site, `npm run dev` and `npm run preview` keep the demo profile and work exactly as before. If the server will not start at the booth, use `npm run preview`.
+
 ## Other commands
 
 | Command | What it does |
 | --- | --- |
 | `npm test` | Automated end-to-end check of every demo flow (45 checks, phone and desktop views) in headless Edge or Chrome |
+| `npm run test:auth` | Starts a throwaway server and checks accounts end to end: create account, sign in, wrong password, sign out, staying signed in, sign-in before Reserve and Publish (run `npm run build` first) |
+| `npm start` | Build, then run the server with accounts (see above) |
+| `npm run server` | Run the server on an existing build |
 | `npm run typecheck` | TypeScript check |
 | `npm run build` | Type check + production build into `dist/` |
 | `npm run assets` | Regenerates the poster images in `poster-assets/` |

@@ -86,6 +86,11 @@
   .field::placeholder {
     color: #9aa1ad;
   }
+  /* The sign-in form has its own show/hide button; hide Edge's built-in one. */
+  .field::-ms-reveal,
+  .field::-ms-clear {
+    display: none;
+  }
   .field:focus {
     outline: none;
     border-color: var(--color-navy);

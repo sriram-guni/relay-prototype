@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { CirclePlus, Compass, Package, RotateCcw } from 'lucide-react';
+import { CirclePlus, Compass, LogIn, LogOut, Package, RotateCcw, UserPlus, UserRound } from 'lucide-react';
 import { DEMO_USER } from '../data/seed';
+import { useAuth } from '../state/auth';
 import { useNav } from '../state/nav';
 import { useStore, type Tab } from '../state/store';
 
@@ -70,6 +71,9 @@ export function BottomNav() {
 export function ProfileMenu() {
   const [open, setOpen] = useState(false);
   const { resetDemo } = useNav();
+  const { enabled, user, openAuth, signOut } = useAuth();
+  const { showToast } = useStore();
+  const guest = enabled && !user;
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -92,7 +96,7 @@ export function ProfileMenu() {
         onClick={() => setOpen((o) => !o)}
         className="press grid h-9 w-9 place-items-center rounded-full bg-navy font-display text-[13px] font-semibold text-cream ring-2 ring-cream ring-offset-1 ring-offset-line hover:bg-ink"
       >
-        {DEMO_USER.initials}
+        {guest ? <UserRound size={18} aria-hidden="true" /> : (user ?? DEMO_USER).initials}
       </button>
       {open && (
         <div
@@ -100,10 +104,46 @@ export function ProfileMenu() {
           className="anim-toast absolute right-0 top-11 z-40 w-[232px] overflow-hidden rounded-2xl border border-line bg-card p-1.5 shadow-[0_18px_40px_-16px_rgba(20,33,61,0.45)]"
         >
           <div className="px-3 pb-2.5 pt-2">
-            <p className="text-[14px] font-semibold text-navy">{DEMO_USER.name}</p>
-            <p className="text-[12px] text-muted">{DEMO_USER.note}</p>
+            <p className="truncate text-[14px] font-semibold text-navy">{guest ? 'Browsing as a guest' : (user ?? DEMO_USER).name}</p>
+            <p className="truncate text-[12px] text-muted">
+              {guest ? 'Sign in to reserve and list items' : user ? user.email : DEMO_USER.note}
+            </p>
           </div>
           <div className="h-px bg-line" />
+          {guest &&
+            ([
+              ['signin', 'Sign in', LogIn],
+              ['register', 'Create account', UserPlus],
+            ] as const).map(([mode, label, Icon]) => (
+              <button
+                key={mode}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  openAuth(mode);
+                }}
+                className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-ink hover:bg-orange-light focus-visible:bg-orange-light"
+              >
+                <Icon size={16} className="text-orange-deep" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          {user && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={async () => {
+                setOpen(false);
+                await signOut();
+                showToast('Signed out');
+              }}
+              className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-ink hover:bg-orange-light focus-visible:bg-orange-light"
+            >
+              <LogOut size={16} className="text-orange-deep" aria-hidden="true" />
+              Sign out
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"

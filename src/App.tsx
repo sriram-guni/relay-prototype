@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { AuthSheet } from './components/AuthSheet';
 import { BottomNav } from './components/Chrome';
 import { TopNav, ViewSwitch, type View } from './components/DesktopChrome';
 import { Logo } from './components/Logo';
@@ -8,6 +9,7 @@ import { Discover } from './screens/Discover';
 import { ItemDetail } from './screens/ItemDetail';
 import { ListItem } from './screens/ListItem';
 import { MyClaims } from './screens/MyClaims';
+import { AuthProvider } from './state/auth';
 import { LayoutCtx, useWideScreen } from './state/layout';
 import { NavCtx, type Nav } from './state/nav';
 import { StoreProvider, useStore, type Tab } from './state/store';
@@ -103,6 +105,7 @@ function AppFrame({ desktop, view, onView }: { desktop: boolean } & ViewProps) {
         }
       >
         <AppScreens key={nonce} onReset={onReset} desktop={desktop} view={view} onView={onView} />
+        <AuthSheet />
         <Toast />
       </div>
     </LayoutCtx.Provider>
@@ -158,20 +161,22 @@ export default function App() {
 
   return (
     <StoreProvider>
-      {desktop ? (
-        <AppFrame desktop view={view} onView={onView} />
-      ) : (
-        <div className="flex min-h-[100dvh] items-center justify-center sm:px-8 sm:py-10 lg:gap-[clamp(48px,7vw,120px)] lg:px-[clamp(32px,6vw,96px)] lg:py-5">
-          <BrandPanel view={view} onView={onView} />
-          <div className="flex w-full flex-col items-center sm:w-auto">
-            <div className="mb-5 hidden items-center gap-3 sm:flex lg:hidden">
-              <Logo size={26} />
-              <span className="text-[13px] text-muted">Good stuff. New semester.</span>
+      <AuthProvider>
+        {desktop ? (
+          <AppFrame desktop view={view} onView={onView} />
+        ) : (
+          <div className="flex min-h-[100dvh] items-center justify-center sm:px-8 sm:py-10 lg:gap-[clamp(48px,7vw,120px)] lg:px-[clamp(32px,6vw,96px)] lg:py-5">
+            <BrandPanel view={view} onView={onView} />
+            <div className="flex w-full flex-col items-center sm:w-auto">
+              <div className="mb-5 hidden items-center gap-3 sm:flex lg:hidden">
+                <Logo size={26} />
+                <span className="text-[13px] text-muted">Good stuff. New semester.</span>
+              </div>
+              <AppFrame desktop={false} view={view} onView={onView} />
             </div>
-            <AppFrame desktop={false} view={view} onView={onView} />
           </div>
-        </div>
-      )}
+        )}
+      </AuthProvider>
     </StoreProvider>
   );
 }
