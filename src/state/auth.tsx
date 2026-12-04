@@ -1,21 +1,26 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEMO_USER, SELLERS } from '../data/seed';
+import type { FirebaseAuth, FirebaseSettings } from './firebase';
 
-// Accounts come from the Relay server (server/index.mjs), which marks the pages it
-// serves with <meta name="relay-api">. On GitHub Pages, `npm run dev` and
-// `npm run preview` there is no tag: accounts are off and the app keeps its demo
-// profile, exactly as before.
+// Accounts use Firebase Authentication. They are on only in builds that carry a Firebase
+// config (npm run build:firebase reads .env.firebase; tests use .env.emulator). The
+// GitHub Pages build, `npm run dev` and `npm run preview` have none: accounts are off
+// and the app keeps its demo profile, exactly as before.
+//
+// A new account must open the link Firebase emails before it can reserve or publish.
 
 export interface User {
   id: string;
   name: string;
   email: string;
   initials: string;
+  /** True once the person opened the link in the verification email. */
+  verified: boolean;
 }
 
-export type AuthMode = 'signin' | 'register';
+export type AuthMode = 'signin' | 'register' | 'verify';
 
-/** The answer to a sign-in or registration attempt: null when it worked. */
+/** Why a sign-in or registration attempt failed. */
 export interface AuthError {
   message: string;
   fields: Partial<Record<'name' | 'email' | 'password', string>>;
@@ -27,31 +32,44 @@ interface Prompt {
   mode: AuthMode;
   /** Why we are asking, e.g. "Sign in to reserve this item." */
   reason?: string;
-  /** What to do once signed in. */
+  /** What to do once signed in and verified. */
   then?: () => void;
 }
 
 interface Auth {
-  /** True when a Relay server is behind this page. */
+  /** True when this build has accounts. */
   enabled: boolean;
   user: User | null;
-  register: (name: string, email: string, password: string) => Promise<AuthError | null>;
-  signIn: (email: string, password: string) => Promise<AuthError | null>;
+  register: (name: string, email: string, password: string) => Promise<User | AuthError>;
+  signIn: (email: string, password: string) => Promise<User | AuthError>;
   signOut: () => Promise<void>;
-  /** Runs `then` now if signed in (or if accounts are off); otherwise asks the person to sign in first. */
+  resendLink: () => Promise<AuthError | null>;
+  /** Checks whether the verification link has been opened; returns the latest user. */
+  refresh: () => Promise<User | null>;
+  /** Runs `then` now if signed in and verified (or if accounts are off); otherwise asks first. */
   requireAuth: (then: () => void, reason: string) => void;
   openAuth: (mode: AuthMode) => void;
   prompt: Prompt | null;
   setMode: (mode: AuthMode) => void;
   closeAuth: () => void;
-  /** Called by the sign-in sheet after success: closes it and continues what the person was doing. */
+  /** Called by the sign-in sheet once done: closes it and continues what the person was doing. */
   finishAuth: () => void;
 }
 
 const Ctx = createContext<Auth | null>(null);
 let promptCount = 0;
 
-const apiBase = () => document.querySelector<HTMLMetaElement>('meta[name="relay-api"]')?.content || null;
+function readSettings(): FirebaseSettings | null {
+  const env = import.meta.env;
+  if (!env.VITE_FIREBASE_API_KEY || !env.VITE_FIREBASE_PROJECT_ID) return null;
+  return {
+    apiKey: env.VITE_FIREBASE_API_KEY,
+    authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
+    projectId: env.VITE_FIREBASE_PROJECT_ID,
+    appId: env.VITE_FIREBASE_APP_ID,
+    emulatorUrl: env.VITE_FIREBASE_AUTH_EMULATOR || undefined,
+  };
+}
 
 /** The listings this person publishes show their own name instead of the demo profile's. */
 function showAsSeller(user: User | null) {
@@ -61,23 +79,11 @@ function showAsSeller(user: User | null) {
   me.initials = user?.initials ?? DEMO_USER.initials;
 }
 
-async function call(base: string, path: string, body?: object): Promise<{ user?: User | null; error?: string; errors?: AuthError['fields'] }> {
-  try {
-    const res = await fetch(base + path, {
-      method: body ? 'POST' : 'GET',
-      headers: body ? { 'content-type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-      credentials: 'same-origin',
-      cache: 'no-store',
-    });
-    return await res.json();
-  } catch {
-    return { error: 'Can’t reach the Relay server. Check the Wi-Fi and try again.' };
-  }
-}
+const OFFLINE: AuthError = { message: 'Sign-in is still loading. Check your internet connection and try again.', fields: {} };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const base = useMemo(apiBase, []);
+  const settings = useMemo(readSettings, []);
+  const [fb, setFb] = useState<FirebaseAuth | null>(null);
   const [user, setUserState] = useState<User | null>(null);
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const promptRef = useRef(prompt);
@@ -88,35 +94,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUserState(u);
   }, []);
 
-  // Stay signed in across reloads: the session cookie is checked on load.
+  // Firebase keeps people signed in across reloads; it tells us who is signed in on load.
   useEffect(() => {
-    if (!base) return;
-    call(base, 'me').then((r) => r.user !== undefined && setUser(r.user));
-  }, [base, setUser]);
+    if (!settings) return;
+    let live = true;
+    import('./firebase').then(({ connect }) => live && setFb(connect(settings, (u) => live && setUser(u))));
+    return () => {
+      live = false;
+    };
+  }, [settings, setUser]);
 
-  const attempt = useCallback(
-    async (path: string, body: object): Promise<AuthError | null> => {
-      const r = await call(base!, path, body);
-      if (r.user) {
-        setUser(r.user);
-        return null;
-      }
-      return { message: r.error ?? 'Something went wrong. Try again.', fields: r.errors ?? {} };
+  const accept = useCallback(
+    (r: User | AuthError | undefined): User | AuthError => {
+      if (r && 'id' in r) setUser(r);
+      return r ?? OFFLINE;
     },
-    [base, setUser],
+    [setUser],
   );
+  // Only re-render the app when something about the person actually changed.
+  const userRef = useRef(user);
+  userRef.current = user;
+  const update = useCallback((u: User) => JSON.stringify(u) !== JSON.stringify(userRef.current) && setUser(u), [setUser]);
 
   const auth = useMemo<Auth>(
     () => ({
-      enabled: !!base,
+      enabled: !!settings,
       user,
-      register: (name, email, password) => attempt('register', { name, email, password }),
-      signIn: (email, password) => attempt('login', { email, password }),
+      register: async (name, email, password) => accept(await fb?.register(name, email, password)),
+      signIn: async (email, password) => accept(await fb?.signIn(email, password)),
       signOut: async () => {
-        await call(base!, 'logout', {});
+        await fb?.signOut();
         setUser(null);
       },
-      requireAuth: (then, reason) => (!base || user ? then() : setPrompt({ id: ++promptCount, mode: 'signin', reason, then })),
+      resendLink: async () => (fb ? fb.resendLink() : OFFLINE),
+      refresh: async () => {
+        const u = (await fb?.refresh()) ?? null;
+        if (u) update(u);
+        return u;
+      },
+      requireAuth: (then, reason) => {
+        if (!settings || user?.verified) then();
+        else setPrompt({ id: ++promptCount, mode: user ? 'verify' : 'signin', reason, then });
+      },
       openAuth: (mode) => setPrompt({ id: ++promptCount, mode }),
       prompt,
       setMode: (mode) => setPrompt((p) => (p ? { ...p, mode } : p)),
@@ -128,7 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (then) window.setTimeout(then, 60);
       },
     }),
-    [base, user, prompt, attempt, setUser],
+    [settings, fb, user, prompt, accept, setUser, update],
   );
 
   return <Ctx.Provider value={auth}>{children}</Ctx.Provider>;

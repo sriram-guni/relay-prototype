@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CirclePlus, Compass, LogIn, LogOut, Package, RotateCcw, UserPlus, UserRound } from 'lucide-react';
+import { CirclePlus, Compass, LogIn, LogOut, MailCheck, Package, RotateCcw, UserPlus, UserRound } from 'lucide-react';
 import { DEMO_USER } from '../data/seed';
 import { useAuth } from '../state/auth';
 import { useNav } from '../state/nav';
@@ -106,7 +106,7 @@ export function ProfileMenu() {
           <div className="px-3 pb-2.5 pt-2">
             <p className="truncate text-[14px] font-semibold text-navy">{guest ? 'Browsing as a guest' : (user ?? DEMO_USER).name}</p>
             <p className="truncate text-[12px] text-muted">
-              {guest ? 'Sign in to reserve and list items' : user ? user.email : DEMO_USER.note}
+              {guest ? 'Sign in to reserve and list items' : user ? (user.verified ? user.email : 'Email not verified yet') : DEMO_USER.note}
             </p>
           </div>
           <div className="h-px bg-line" />
@@ -129,6 +129,20 @@ export function ProfileMenu() {
                 {label}
               </button>
             ))}
+          {user && !user.verified && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                openAuth('verify');
+              }}
+              className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-ink hover:bg-orange-light focus-visible:bg-orange-light"
+            >
+              <MailCheck size={16} className="text-orange-deep" aria-hidden="true" />
+              Verify email
+            </button>
+          )}
           {user && (
             <button
               type="button"
