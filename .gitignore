@@ -3,3 +3,5 @@ dist
 *.log
 poster-final/
 handouts/
+server/accounts.json
+server/accounts.json.tmp

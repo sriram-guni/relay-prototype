@@ -7,6 +7,7 @@ import type { Category, Condition, DormArea, Listing } from '../data/types';
 import { ListingCard } from '../components/ListingCard';
 import { CheckMark, Chip, GhostButton, PrimaryButton, SuccessCheck } from '../components/ui';
 import { ProductArt } from '../art/ProductArt';
+import { useAuth } from '../state/auth';
 import { useDesktop } from '../state/layout';
 import { useNav } from '../state/nav';
 import { useStore } from '../state/store';
@@ -96,6 +97,7 @@ function Field({ label, error, hint, children, id }: { label: string; error?: st
 export function ListItem() {
   const { publish, showToast, listings } = useStore();
   const { openDetail, goTab } = useNav();
+  const { requireAuth } = useAuth();
   const [f, setF] = useState<Form>(EMPTY);
   const [submitted, setSubmitted] = useState(false);
   const [published, setPublished] = useState<Listing | null>(null);
@@ -135,6 +137,10 @@ export function ListItem() {
       showToast(errors.cleaning && keys.length === 1 ? 'Finish the cleaning checklist to publish.' : 'Almost there. Check the highlighted fields.', 'warn');
       return;
     }
+    requireAuth(publishNow, 'Sign in to publish your listing.');
+  };
+
+  const publishNow = () => {
     const listing: Listing = {
       id: `l-own-${Date.now()}`,
       title: f.title.trim().replace(/\s+/g, ' '),

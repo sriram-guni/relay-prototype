@@ -7,6 +7,7 @@ import { Price } from '../components/ListingCard';
 import { ClaimSheet } from '../components/ClaimSheet';
 import { OfferSheet } from '../components/OfferSheet';
 import { CheckMark, GhostButton, ListingImage, PrimaryButton, SectionLabel } from '../components/ui';
+import { useAuth } from '../state/auth';
 import { useDesktop } from '../state/layout';
 import { useNav } from '../state/nav';
 import { useStore } from '../state/store';
@@ -67,6 +68,7 @@ export function CleaningPanel({ listing }: { listing: Listing }) {
 export function ItemDetail({ listingId }: { listingId: string }) {
   const { getListing, claims } = useStore();
   const { closeDetail, goTab } = useNav();
+  const { requireAuth } = useAuth();
   const desktop = useDesktop();
   const [sheet, setSheet] = useState(false);
   const [offerOpen, setOfferOpen] = useState(false);
@@ -214,11 +216,11 @@ export function ItemDetail({ listingId }: { listingId: string }) {
           </p>
         </div>
         {canOffer && deal === undefined && (
-          <GhostButton type="button" className="shrink-0 px-3.5" onClick={() => setOfferOpen(true)}>
+          <GhostButton type="button" className="shrink-0 px-3.5" onClick={() => requireAuth(() => setOfferOpen(true), 'Sign in to make an offer.')}>
             <Handshake size={16} aria-hidden="true" /> Offer
           </GhostButton>
         )}
-        <PrimaryButton type="button" className={`whitespace-nowrap ${stackCta ? 'col-span-2 w-full' : 'flex-1'}`} onClick={() => setSheet(true)}>
+        <PrimaryButton type="button" className={`whitespace-nowrap ${stackCta ? 'col-span-2 w-full' : 'flex-1'}`} onClick={() => requireAuth(() => setSheet(true), 'Sign in to reserve this item.')}>
           {deal !== undefined ? `Reserve at ${formatPrice(deal)}` : 'Reserve for move-in day'}
         </PrimaryButton>
       </div>
