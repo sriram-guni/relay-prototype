@@ -1,8 +1,8 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
-import { CircleAlert, Eye, EyeOff, LockKeyhole } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { CircleAlert, Eye, EyeOff, LockKeyhole, MailCheck } from 'lucide-react';
 import { useAuth, type AuthError } from '../state/auth';
 import { useStore } from '../state/store';
-import { PrimaryButton, Sheet } from './ui';
+import { GhostButton, PrimaryButton, Sheet } from './ui';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -26,13 +26,15 @@ function Field({ id, label, error, hint, children }: { id: string; label: string
   );
 }
 
-/** Sign in / Create account. Opened from the profile menu, or before reserving or publishing. */
+const LABEL = { signin: 'Sign in', register: 'Create account', verify: 'Verify your email' } as const;
+
+/** Sign in / Create account / Verify email. Opened from the profile menu, or before reserving or publishing. */
 export function AuthSheet() {
   const { prompt, closeAuth } = useAuth();
   return (
-    <Sheet open={!!prompt} onClose={closeAuth} label={prompt?.mode === 'register' ? 'Create account' : 'Sign in'}>
+    <Sheet open={!!prompt} onClose={closeAuth} label={LABEL[prompt?.mode ?? 'signin']}>
       {/* A fresh form every time the sheet opens. */}
-      {prompt && <AuthForm key={prompt.id} />}
+      {prompt && (prompt.mode === 'verify' ? <VerifyStep key={prompt.id} /> : <AuthForm key={prompt.id} />)}
     </Sheet>
   );
 }
@@ -63,13 +65,19 @@ function AuthForm() {
     setResult(null);
     if (Object.keys(local).length || busy) return;
     setBusy(true);
-    const err = creating ? await register(name.trim(), email.trim(), password) : await signIn(email.trim(), password);
+    const r = creating ? await register(name.trim(), email.trim(), password) : await signIn(email.trim(), password);
     setBusy(false);
-    if (err) {
-      setResult(err);
+    if (!('id' in r)) {
+      setResult(r);
       return;
     }
-    showToast(creating ? `Welcome to Relay, ${name.trim().split(/\s+/)[0]}!` : 'Signed in', 'success');
+    if (!r.verified) {
+      // New accounts (and ones that never opened the link) verify their email next.
+      if (creating) showToast('Account created. Check your email.', 'success');
+      setMode('verify');
+      return;
+    }
+    showToast('Signed in', 'success');
     finishAuth();
   };
 
@@ -184,5 +192,113 @@ function AuthForm() {
         Prototype accounts. Don’t reuse a password from another site.
       </p>
     </form>
+  );
+}
+
+/** After registering: open the link Firebase emailed. Notices the click by itself. */
+function VerifyStep() {
+  const { user, refresh, resendLink, finishAuth, signOut, setMode } = useAuth();
+  const { showToast } = useStore();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ text: string; ok: boolean } | null>(null);
+  const [wait, setWait] = useState(20); // seconds until "Resend" is allowed
+  const done = useRef(false);
+
+  const finish = useCallback(() => {
+    if (done.current) return;
+    done.current = true;
+    showToast('Email verified. You’re all set.', 'success');
+    finishAuth();
+  }, [showToast, finishAuth]);
+
+  // Check every few seconds, and as soon as the person comes back from their inbox.
+  useEffect(() => {
+    const check = async () => (await refresh())?.verified && finish();
+    const timer = window.setInterval(check, 4000);
+    const onBack = () => document.visibilityState === 'visible' && check();
+    document.addEventListener('visibilitychange', onBack);
+    window.addEventListener('focus', onBack);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onBack);
+      window.removeEventListener('focus', onBack);
+    };
+  }, [refresh, finish]);
+
+  useEffect(() => {
+    if (wait <= 0) return;
+    const t = window.setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [wait]);
+
+  if (!user) {
+    return (
+      <div className="px-5 pb-1 pt-4">
+        <h2 className="font-display text-[23px] font-semibold tracking-[-0.025em] text-navy">Sign in first</h2>
+        <PrimaryButton type="button" className="mt-5 w-full" onClick={() => setMode('signin')}>
+          Sign in
+        </PrimaryButton>
+      </div>
+    );
+  }
+
+  const checkNow = async () => {
+    setBusy(true);
+    const u = await refresh();
+    setBusy(false);
+    if (u?.verified) finish();
+    else setNote({ text: 'Not verified yet. Open the link in the email first. It can take a minute to arrive.', ok: false });
+  };
+
+  const resend = async () => {
+    setWait(30);
+    const err = await resendLink();
+    setNote(err ? { text: err.message, ok: false } : { text: `Sent a new link to ${user.email}.`, ok: true });
+  };
+
+  return (
+    <div className="px-5 pb-1 pt-4">
+      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-orange-light text-orange-deep" aria-hidden="true">
+        <MailCheck size={24} />
+      </span>
+      <h2 className="mt-3 font-display text-[23px] font-semibold tracking-[-0.025em] text-navy">Check your email</h2>
+      <p className="mt-1 text-[14px] leading-snug text-muted">
+        We sent a link to <span className="font-semibold text-navy">{user.email}</span>. Open it to finish creating your account. This page
+        moves on by itself once you have.
+      </p>
+
+      {note && (
+        <p
+          className={`anim-fade-up mt-4 flex items-start gap-2 rounded-2xl px-3.5 py-3 text-[13.5px] font-medium ${
+            note.ok ? 'bg-green-light text-green' : 'bg-[#FBE9E3] text-[#B4472F]'
+          }`}
+          role={note.ok ? 'status' : 'alert'}
+        >
+          {note.ok ? <MailCheck size={16} className="mt-[1px] shrink-0" aria-hidden="true" /> : <CircleAlert size={16} className="mt-[1px] shrink-0" aria-hidden="true" />}
+          {note.text}
+        </p>
+      )}
+
+      <PrimaryButton type="button" className="mt-5 w-full" onClick={checkNow} disabled={busy}>
+        {busy ? 'Checking…' : 'I’ve opened the link'}
+      </PrimaryButton>
+      <GhostButton type="button" className="mt-2.5 w-full" onClick={resend} disabled={wait > 0}>
+        {wait > 0 ? `Resend email in ${wait}s` : 'Resend email'}
+      </GhostButton>
+
+      <p className="mt-3 text-center text-[12px] leading-snug text-muted">
+        Can’t find it? Check Junk or Spam.{' '}
+        <button
+          type="button"
+          className="font-semibold text-navy underline underline-offset-2"
+          onClick={async () => {
+            await signOut();
+            setMode('register');
+          }}
+        >
+          Wrong email? Start over
+        </button>
+      </p>
+    </div>
   );
 }

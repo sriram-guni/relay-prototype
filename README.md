@@ -37,7 +37,7 @@ npm run preview
 
 Then open `http://localhost:4173`.
 
-- No backend, accounts, API keys or Wi-Fi needed. Fonts, images and icons are bundled. (Want sign-in? See *Accounts* below.)
+- No backend, accounts, API keys or Wi-Fi needed. Fonts, images and icons are bundled. (Sign-in lives in the Firebase build; see *Accounts with Firebase* below.)
 - Refreshing the page also resets the demo.
 - **Two views on a laptop**, switched with the **Phone / Desktop** toggle:
   - **Phone** (default): the phone-sized app next to the brand panel. Best for the booth pitch.
@@ -45,37 +45,36 @@ Then open `http://localhost:4173`.
   - Both views share the same data, so a claim made in one shows up in the other. Desktop needs a window at least 1024 px wide; narrower windows fall back to the phone app.
 - On a phone, it is always the normal full-screen mobile app.
 
-## Accounts: sign in and create an account (optional backend)
+## Accounts with Firebase (sign in, create account, verify email)
 
-A small Node server in [`server/index.mjs`](server/index.mjs) (no extra packages) serves the app and adds real accounts:
-
-```bash
-npm start
-```
-
-It builds the app, then prints the addresses to open, and a QR code for phones:
-
-- **On this computer:** `http://localhost:8787`
-- **On the same Wi-Fi:** `http://<laptop-ip>:8787`. Phones must be on the same network as the laptop. Campus Wi-Fi may block devices from reaching each other; a phone hotspot that the laptop joins avoids that. Try it before the booth opens.
-
-What it does:
+The Firebase build adds real accounts through [Firebase Authentication](https://firebase.google.com/docs/auth):
 
 - **Create account** (name, email, password of at least 8 characters) and **Sign in**, from the avatar menu at the top right.
-- Browsing stays open to everyone. **Reserve**, **Offer** and **Publish listing** ask a guest to sign in first, then carry on where they were.
-- You stay signed in after a reload or a server restart, until you choose **Sign out**. **Reset demo** does not sign you out.
-- Listings you publish show your own name.
-- Passwords are hashed with scrypt. The session is an HttpOnly cookie, and only a hash of it is stored. Accounts are saved in `server/accounts.json` (not committed). Delete that file to remove every account.
-- The server runs over plain HTTP on the local network, so this is for a demo, not for real passwords. There is no email verification, password reset or student check yet.
-- Accounts only appear when the page comes from this server. The GitHub Pages site, `npm run dev` and `npm run preview` keep the demo profile and work exactly as before. If the server will not start at the booth, use `npm run preview`.
+- A new account gets an email from Firebase with a link. The account can reserve and publish only after the link is opened. The app notices the click by itself, or the person taps **I’ve opened the link**. **Resend email** sends a new link. The email can land in Junk or Spam.
+- Browsing stays open to everyone. **Reserve**, **Offer** and **Publish listing** ask a guest to sign in (and verify) first, then carry on where they were.
+- People stay signed in after a reload until they choose **Sign out**. **Reset demo** does not sign anyone out. Listings you publish show your own name.
+- Passwords and accounts are handled by Firebase, never by this app's code.
+
+Accounts are on only in the Firebase build. The GitHub Pages site, `npm run dev` and `npm run preview` keep the demo profile and work exactly as before.
+
+**Deploy:**
+
+```bash
+npm run deploy
+```
+
+It builds with the config in `.env.firebase` and uploads `dist/` to Firebase Hosting. The first time, sign in to Firebase with `npx firebase-tools login`. The project is set in `.firebaserc`. `npm run dev:firebase` runs the same build locally against the real project.
+
+`.env.firebase` holds the project's web config. Firebase designs this config to be public, so it is committed. Email/Password sign-in must be turned on in the Firebase console (**Authentication → Sign-in method**).
 
 ## Other commands
 
 | Command | What it does |
 | --- | --- |
 | `npm test` | Automated end-to-end check of every demo flow (45 checks, phone and desktop views) in headless Edge or Chrome |
-| `npm run test:auth` | Starts a throwaway server and checks accounts end to end: create account, sign in, wrong password, sign out, staying signed in, sign-in before Reserve and Publish (run `npm run build` first) |
-| `npm start` | Build, then run the server with accounts (see above) |
-| `npm run server` | Run the server on an existing build |
+| `npm run test:auth` | Checks accounts end to end on the local Firebase Auth emulator (no real project): create account, verify email, sign in, wrong password, sign out, staying signed in, sign-in before Reserve and Publish |
+| `npm run deploy` | Build with Firebase accounts and publish to Firebase Hosting |
+| `npm run dev:firebase` | Run the app locally with Firebase accounts |
 | `npm run typecheck` | TypeScript check |
 | `npm run build` | Type check + production build into `dist/` |
 | `npm run assets` | Regenerates the poster images in `poster-assets/` |
