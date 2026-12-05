@@ -281,6 +281,12 @@ console.log('\nDesktop app (?view=desktop)');
     await dd.locator('[data-listing="l-fridge-townsend"]').click();
     await d.getByRole('heading', { name: 'Compact Mini Fridge' }).waitFor();
     await d.getByRole('heading', { name: 'Cleaned. Checked. Ready.' }).waitFor();
+    // The profile menu opens over the item page, not underneath it.
+    await d.getByRole('button', { name: 'Profile and demo options' }).click();
+    const m = await d.getByRole('menu').boundingBox();
+    const onTop = await d.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('[role=menu]'), [m.x + m.width / 2, m.y + m.height - 8]);
+    expect(onTop, 'profile menu is hidden behind the item page');
+    await d.keyboard.press('Escape');
     await d.getByRole('button', { name: 'Reserve for move-in day' }).click();
     await d.getByRole('radio', { name: 'Thursday, Aug 19, 2027' }).click();
     await d.getByRole('button', { name: 'Confirm for Thu, Aug 19' }).click();
