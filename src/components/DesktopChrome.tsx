@@ -44,7 +44,8 @@ export function TopNav({ view, onView }: { view: View; onView: (v: View) => void
     goTab(t);
   };
   return (
-    <header className="relative z-30 shrink-0 border-b border-line bg-cream/90 backdrop-blur-md">
+    // z-[45]: above the item page (z-40) so the profile menu opens over it; below sheets (z-50) and toasts.
+    <header className="relative z-[45] shrink-0 border-b border-line bg-cream/90 backdrop-blur-md">
       <div className="mx-auto flex h-[72px] max-w-[1240px] items-center gap-5 px-10">
         <button type="button" onClick={() => go('discover')} aria-label="Relay home" className="press shrink-0 rounded-lg">
           <Logo size={28} />

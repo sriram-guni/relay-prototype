@@ -197,10 +197,10 @@ function AuthForm() {
 
 /** After registering: open the link Firebase emailed. Notices the click by itself. */
 function VerifyStep() {
-  const { user, refresh, resendLink, finishAuth, signOut, setMode } = useAuth();
+  const { user, refresh, resendLink, finishAuth, signOut, setMode, prompt } = useAuth();
   const { showToast } = useStore();
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ text: string; ok: boolean } | null>(null);
+  const [note, setNote] = useState<{ text: string; ok: boolean } | null>(prompt?.notice ? { text: prompt.notice, ok: false } : null);
   const [wait, setWait] = useState(20); // seconds until "Resend" is allowed
   const done = useRef(false);
 

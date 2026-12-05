@@ -2,6 +2,7 @@
 // (npm run build:firebase), so the GitHub Pages build never downloads it.
 import { initializeApp } from 'firebase/app';
 import {
+  applyActionCode,
   connectAuthEmulator,
   createUserWithEmailAndPassword,
   getAuth,
@@ -112,6 +113,30 @@ export function connect(settings: FirebaseSettings, onUser: (u: User | null) => 
       } catch (e) {
         return explain(e);
       }
+    },
+    /**
+     * Finishes verification when the email link opens Relay itself. That needs
+     * Authentication → Templates → Customize action URL set to this site; without it,
+     * the link opens Firebase's own page and the "Check your email" step notices.
+     */
+    async applyVerifyLink(code: string): Promise<{ verified: boolean; user: User | null }> {
+      await auth.authStateReady();
+      let applied = true;
+      try {
+        await applyActionCode(auth, code);
+      } catch {
+        applied = false; // expired, or already used
+      }
+      const u = auth.currentUser;
+      if (u) {
+        try {
+          await reload(u);
+          if (u.emailVerified) await u.getIdToken(true);
+        } catch {
+          // Offline for a moment: keep what we know.
+        }
+      }
+      return { verified: applied || !!u?.emailVerified, user: u ? toUser(u) : null };
     },
     /** Asks Firebase whether the link has been clicked yet. */
     async refresh(): Promise<User | null> {

@@ -63,7 +63,13 @@ Accounts are on only in the Firebase build. The GitHub Pages site, `npm run dev`
 npm run deploy
 ```
 
-It builds with the config in `.env.firebase` and uploads `dist/` to Firebase Hosting. The first time, sign in to Firebase with `npx firebase-tools login`. The project is set in `.firebaserc`. `npm run dev:firebase` runs the same build locally against the real project.
+It builds with the config in `.env.firebase` and uploads `dist/` to Firebase Hosting. The first time, sign in to Firebase with `npx firebase-tools login`. `npm run dev:firebase` runs the same build locally against the real project.
+
+**Two Firebase projects.** Hosting (the site at https://relay-prototype-1a29.web.app) is the project `relay-prototype-1a29`, set in `.firebaserc`. Accounts are the project `relay-app-d0425`, set in `.env.firebase`. Accounts moved there because `relay-prototype-1a29` was created from the command line as an Identity Platform project: its verification emails carry an empty `apiKey`, so Firebase's link page shows "The selected page mode is invalid". `relay-app-d0425` was created in the Firebase console as a regular Firebase Authentication project. `relay-prototype-1a29.web.app` is on its **Authentication → Settings → Authorized domains** list, so the link page's **Continue** button returns to Relay.
+
+**Verification links.** The email link opens Firebase's own page (`relay-app-d0425.firebaseapp.com/__/auth/action`), which confirms the address. Relay notices within a few seconds. Firebase does not allow changing the link's address (**Customize action URL**) on this project. If that becomes possible, set it to `https://relay-prototype-1a29.web.app/`: Relay already finishes verification from such a link (`?mode=verifyEmail&oobCode=…`).
+
+School (Outlook) and QQ/Foxmail inboxes may block or quarantine Firebase's default sender `noreply@relay-app-d0425.firebaseapp.com`; Gmail receives it. Setting a custom SMTP sender under **Authentication → Templates → SMTP settings** improves delivery.
 
 `.env.firebase` holds the project's web config. Firebase designs this config to be public, so it is committed. Email/Password sign-in must be turned on in the Firebase console (**Authentication → Sign-in method**).
 

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEMO_USER, SELLERS } from '../data/seed';
+import { useStore } from './store';
 import type { FirebaseAuth, FirebaseSettings } from './firebase';
 
 // Accounts use Firebase Authentication. They are on only in builds that carry a Firebase
@@ -34,6 +35,8 @@ interface Prompt {
   reason?: string;
   /** What to do once signed in and verified. */
   then?: () => void;
+  /** A problem to show on the email step, e.g. an expired link. */
+  notice?: string;
 }
 
 interface Auth {
@@ -88,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const promptRef = useRef(prompt);
   promptRef.current = prompt;
+  const { showToast } = useStore();
 
   const setUser = useCallback((u: User | null) => {
     showAsSeller(u);
@@ -103,6 +107,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       live = false;
     };
   }, [settings, setUser]);
+
+  // The link in the verification email opens Relay with ?mode=verifyEmail&oobCode=…
+  const handledLink = useRef(false);
+  useEffect(() => {
+    if (!fb || handledLink.current) return;
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get('oobCode');
+    if (url.searchParams.get('mode') !== 'verifyEmail' || !code) return;
+    handledLink.current = true;
+    // Tidy the address bar so a reload does not try the same link again.
+    for (const k of ['mode', 'oobCode', 'apiKey', 'lang', 'continueUrl', 'tenantId']) url.searchParams.delete(k);
+    window.history.replaceState(null, '', url);
+    fb.applyVerifyLink(code).then(({ verified, user: u }) => {
+      if (u) setUser(u);
+      if (verified && u) {
+        showToast('Email verified. You’re all set.', 'success');
+      } else if (verified) {
+        setPrompt({ id: ++promptCount, mode: 'signin', reason: 'Your email is verified. Sign in to continue.' });
+      } else {
+        const expired = 'That link has expired or was already used.';
+        if (u) setPrompt({ id: ++promptCount, mode: 'verify', notice: `${expired} Tap Resend email for a new one.` });
+        else setPrompt({ id: ++promptCount, mode: 'signin', reason: `${expired} Sign in, then tap Resend email for a new one.` });
+      }
+    });
+  }, [fb, setUser, showToast]);
 
   const accept = useCallback(
     (r: User | AuthError | undefined): User | AuthError => {
