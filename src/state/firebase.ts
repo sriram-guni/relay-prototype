@@ -115,8 +115,9 @@ export function connect(settings: FirebaseSettings, onUser: (u: User | null) => 
       }
     },
     /**
-     * Finishes verification from the link in the email, which opens Relay itself
-     * (Authentication → Templates → action URL = this site).
+     * Finishes verification when the email link opens Relay itself. That needs
+     * Authentication → Templates → Customize action URL set to this site; without it,
+     * the link opens Firebase's own page and the "Check your email" step notices.
      */
     async applyVerifyLink(code: string): Promise<{ verified: boolean; user: User | null }> {
       await auth.authStateReady();
